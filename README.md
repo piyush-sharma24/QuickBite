@@ -1,63 +1,260 @@
-# QuickBite — Food Delivery Platform
+# QuickBite — Full-Stack Food Delivery Platform
 
-A full-stack food delivery platform with 4 dedicated management panels (Customer Web App, Restaurant Owner Portal, Executive Admin Command Center, and Delivery Partner Portal).
+QuickBite is a full-stack food delivery platform built with **FastAPI, Django, MongoDB, HTML, CSS, and JavaScript**.
 
----
+The project implements separate interfaces and workflows for **customers, restaurant owners, administrators, and delivery partners**, with a FastAPI backend providing REST APIs and a Django frontend handling the web application.
 
-## Architecture Overview
+## Features
 
-```
-Project Root /
-├── backend/                     # FastAPI REST API Service (Port 8000)
+### Customer
+
+* User registration and login
+* Restaurant discovery and search
+* Browse food categories and menus
+* Add and manage cart items
+* Address management
+* Checkout and order placement
+* Order history and order details
+* Restaurant and food reviews
+* Offers and coupon functionality
+* Profile management
+
+### Restaurant Owner
+
+* Restaurant owner authentication
+* Restaurant dashboard
+* Menu management
+* Order management
+* Restaurant offers
+* Reviews
+* Restaurant profile and settings
+
+### Admin
+
+* Admin authentication
+* Dashboard
+* Restaurant management
+* User management
+* Delivery partner management
+* Order monitoring
+* Menu/food management
+* Coupon management
+
+### Delivery Partner
+
+* Delivery partner authentication
+* Available orders
+* Active orders
+* Order lifecycle management
+* Delivery history
+* Earnings dashboard
+* Profile management
+
+## Architecture
+
+```text
+QuickBite/
+│
+├── backend/
 │   ├── app/
-│   │   ├── main.py              # Application entrypoint & routes
-│   │   ├── models/              # MongoDB collections & helpers
-│   │   ├── schemas/             # Pydantic schemas
-│   │   ├── routers/             # API Router endpoints
-│   │   ├── utils/               # JWT authentication handlers
-│   │   └── database/            # MongoDB connection
+│   │   ├── config/
+│   │   ├── database/
+│   │   ├── models/
+│   │   ├── routers/
+│   │   ├── schemas/
+│   │   ├── services/
+│   │   └── utils/
+│   ├── create_admin.py
+│   ├── Dockerfile
 │   └── requirements.txt
 │
-├── frontend/                    # Django Web Application (Port 8001)
+├── frontend/
+│   ├── config/
+│   ├── home/
+│   ├── restaurantpanel/
+│   ├── adminpanel/
+│   ├── deliverypanel/
 │   ├── manage.py
-│   ├── config/                  # Django project settings & URLs
-│   ├── home/                    # Customer Web App
-│   ├── restaurantpanel/         # Restaurant Owner Panel
-│   ├── adminpanel/              # Executive Admin Command Center
-│   ├── deliverypanel/           # Delivery Partner Panel
-│   └── static/                  # Shared brand design system CSS & JS
+│   ├── Dockerfile
+│   └── requirements.txt
 │
-└── docker-compose.yml           # Unified Docker orchestration
+├── docker-compose.yml
+├── .gitignore
+└── README.md
 ```
 
----
+## Tech Stack
 
-## Local Development Setup
+| Layer            | Technology              |
+| ---------------- | ----------------------- |
+| Backend API      | FastAPI                 |
+| Frontend         | Django                  |
+| Database         | MongoDB                 |
+| API Validation   | Pydantic                |
+| Authentication   | JWT                     |
+| Frontend         | HTML, CSS, JavaScript   |
+| Containerization | Docker / Docker Compose |
+| Version Control  | Git / GitHub            |
 
-### 1. Backend Service (FastAPI)
+## Backend
+
+The backend is built with **FastAPI** and provides REST API endpoints for authentication, users, restaurants, menus, carts, orders, reviews, offers, coupons, delivery partners, and administrative operations.
+
+Backend structure:
+
+```text
+backend/app/
+├── models/       # Database models
+├── schemas/      # Pydantic request/response schemas
+├── routers/      # API endpoints
+├── utils/        # Authentication and security utilities
+├── database/     # Database connection
+└── config/       # Application configuration
+```
+
+FastAPI API documentation:
+
+```text
+http://127.0.0.1:8000/docs
+```
+
+## Frontend
+
+The frontend is built with **Django** and contains four major application areas:
+
+```text
+frontend/
+├── home/              # Customer application
+├── restaurantpanel/   # Restaurant owner portal
+├── adminpanel/        # Administrative portal
+└── deliverypanel/     # Delivery partner portal
+```
+
+## Running Locally
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/piyudabbu123-a11y/QuickBite.git
+cd QuickBite
+```
+
+### 2. Start the Backend
+
 ```bash
 cd backend
+
 python -m venv venv
-venv\Scripts\activate          # On Windows
+```
+
+Windows:
+
+```powershell
+venv\Scripts\activate
+```
+
+Install dependencies:
+
+```bash
 pip install -r requirements.txt
+```
+
+Start FastAPI:
+
+```bash
 uvicorn app.main:app --port 8000 --reload
 ```
 
-### 2. Frontend Web Application (Django)
+Backend API:
+
+```text
+http://127.0.0.1:8000
+```
+
+API documentation:
+
+```text
+http://127.0.0.1:8000/docs
+```
+
+### 3. Start the Frontend
+
+Open another terminal:
+
 ```bash
 cd frontend
+
 python -m venv venv
-venv\Scripts\activate          # On Windows
+```
+
+Windows:
+
+```powershell
+venv\Scripts\activate
+```
+
+Install dependencies:
+
+```bash
 pip install -r requirements.txt
+```
+
+Run Django:
+
+```bash
 python manage.py runserver 8001
 ```
 
+## Application URLs
+
+| Application      | URL                                 |
+| ---------------- | ----------------------------------- |
+| Customer         | `http://127.0.0.1:8001/`            |
+| Restaurant Panel | `http://127.0.0.1:8001/restaurant/` |
+| Admin Panel      | `http://127.0.0.1:8001/adminpanel/` |
+| Delivery Panel   | `http://127.0.0.1:8001/delivery/`   |
+| FastAPI Docs     | `http://127.0.0.1:8000/docs`        |
+
+## Docker
+
+The project also includes Docker configuration through `docker-compose.yml`.
+
+```bash
+docker compose up --build
+```
+
+## Project Highlights
+
+* Full-stack application with separate frontend and backend services
+* REST API architecture using FastAPI
+* Django-based multi-portal frontend
+* MongoDB database integration
+* JWT-based authentication
+* Role-based application workflows
+* Restaurant, menu, cart, checkout, and order management
+* Admin and delivery partner workflows
+* Offers and coupon functionality
+* Dockerized project structure
+
+## Future Improvements
+
+* Online payment gateway integration
+* Real-time order tracking
+* Push notifications
+* Production deployment
+* Automated testing and CI/CD
+* Advanced analytics
+* Improved recommendation system
+
+## Author
+
+**Piyush Sharma**
+
+B.Tech Computer Science & Engineering
+
+GitHub:
+https://github.com/piyudabbu123-a11y
+
 ---
 
-## Portal Port Access
-
-- **Customer App**: `http://127.0.0.1:8001/`
-- **Restaurant Panel**: `http://127.0.0.1:8001/restaurant/`
-- **Admin Command Center**: `http://127.0.0.1:8001/adminpanel/`
-- **Delivery Partner Panel**: `http://127.0.0.1:8001/delivery/`
-- **FastAPI API Docs**: `http://127.0.0.1:8000/docs`
+⭐ If you find the project useful, consider starring the repository.
