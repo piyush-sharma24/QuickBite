@@ -1,0 +1,91 @@
+{% extends "adminpanel/base_admin.html" %} {% load static %} {% block content %}
+
+<div class="container-fluid px-4">
+  <div class="mb-4">
+    <div class="admin-eyebrow">PARTNER NETWORK CONTROL</div>
+    <h2 class="admin-title">✏ Edit Restaurant Details</h2>
+  </div>
+
+  <div class="data-card">
+    <div class="data-card-head">
+      <h4>Modify Partner Metadata: {{ restaurant.name }}</h4>
+      <span class="badge bg-warning text-dark rounded-pill px-3 py-1 fw-bold">Live Partner</span>
+    </div>
+    <div class="data-card-body p-4">
+      <form method="POST">
+        {% csrf_token %}
+
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label fw-bold">Restaurant Name</label>
+            <input
+              type="text"
+              name="name"
+              class="form-control"
+              value="{{ restaurant.name }}"
+              required
+            />
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label class="form-label fw-bold">Cuisine</label>
+            <input
+              type="text"
+              name="cuisine"
+              class="form-control"
+              value="{{ restaurant.cuisine }}"
+              required
+            />
+          </div>
+
+          <div class="col-12 mb-3">
+            <label class="form-label fw-bold">Full Street Address</label>
+            <textarea name="address" class="form-control" rows="3" required>{{ restaurant.address }}</textarea>
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label class="form-label fw-bold">Opening Time</label>
+            <input
+              type="text"
+              name="opening_time"
+              class="form-control"
+              value="{{ restaurant.opening_time }}"
+              required
+            />
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label class="form-label fw-bold">Closing Time</label>
+            <input
+              type="text"
+              name="closing_time"
+              class="form-control"
+              value="{{ restaurant.closing_time }}"
+              required
+            />
+          </div>
+
+          <div class="col-12 mb-4">
+            <label class="form-label fw-bold">Image URL / Filename</label>
+            <input
+              type="text"
+              name="image_url"
+              class="form-control"
+              value="{{ restaurant.image_url }}"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="d-flex gap-3">
+          <button class="btn-admin-brand">💾 Save Changes</button>
+          <a href="{% url 'admin_restaurants' %}" class="btn btn-outline-secondary rounded-pill px-4 fw-bold">
+            Cancel
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

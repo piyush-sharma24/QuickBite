@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+<div class="container py-5" style="margin-top: 80px;">
+  <section class="offer-page-hero mb-4">
+    <span class="offer-page-kicker">LIMITED-TIME SAVINGS</span>
+    <h1>Offers worth ordering for.</h1>
+    <p>Discover restaurants with live discounts, exclusive deals, and more flavour for your money.</p>
+  </section>
+
+  <section class="discovery-toolbar mb-4" aria-label="Offer filters">
+    <div class="discovery-search">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input id="restaurant-filter-search" type="search" placeholder="Search offer restaurants or cuisines" aria-label="Search offers" />
+    </div>
+    <div class="filter-pills" role="group" aria-label="Offer filters">
+      <button class="filter-pill active" type="button" data-filter="all">All deals</button>
+      <button class="filter-pill" type="button" data-filter="open">Open now</button>
+      <button class="filter-pill" type="button" data-filter="rating">4★ &amp; above</button>
+      <button class="filter-pill" type="button" data-filter="favourites"><i class="fa-solid fa-heart"></i> Saved</button>
+    </div>
+    <label class="sort-select" for="restaurant-sort"><span>Sort</span><select id="restaurant-sort"><option value="recommended">Best deals</option><option value="rating">Top rated</option><option value="name">Name: A–Z</option></select></label>
+  </section>
+
+  <p id="restaurant-result-count" class="text-secondary small mb-3" aria-live="polite"></p>
+  <div id="restaurant-grid" class="row g-4">
+    {% for restaurant in restaurants %}
+    <div class="col-lg-4 col-md-6 d-flex align-items-stretch restaurant-card-col" data-restaurant-id="{{ restaurant.id }}" data-restaurant-name="{{ restaurant.name|lower }}" data-cuisine="{{ restaurant.cuisine|default:''|lower }}" data-open="{{ restaurant.is_open|yesno:'true,false' }}" data-offer="true" data-rating="{{ restaurant.rating|default:0 }}">
+      <div class="restaurant-card w-100 shadow-sm border-0 rounded-4 overflow-hidden d-flex flex-column justify-content-between {% if not restaurant.is_open %}is-closed-card{% endif %}" style="background:#FCF9F3; border:1px solid #E7DDC9 !important;">
+        <div>
+          <div class="restaurant-image position-relative" style="height:200px; overflow:hidden;">
+            <img class="rest-img w-100 h-100 object-fit-cover {% if not restaurant.is_open %}grayscale-img{% endif %}" src="{{ restaurant.image_url }}" alt="{{ restaurant.name }}" />
+            <button class="favourite-button" type="button" data-favourite-id="{{ restaurant.id }}" aria-label="Save {{ restaurant.name }}" aria-pressed="false"><i class="fa-regular fa-heart"></i></button>
+            <span class="rest-offer-tag">{{ restaurant.offer_badge }}</span>
+            <span class="rest-rating-tag">⭐ {{ restaurant.rating }}</span>
+          </div>
+          <div class="card-body p-4">
+            <p class="offer-card-label mb-2">{{ restaurant.offer_name|default:"QuickBite special" }}</p>
+            <h5 class="fw-bold text-dark mb-1" style="font-family:'Fraunces',serif;">{{ restaurant.name }}</h5>
+            <p class="text-secondary small mb-2"><i class="fa-solid fa-utensils text-warning me-1"></i>{{ restaurant.cuisine|default:"Great food" }}</p>
+            <p class="text-muted small mb-0">🕒 {{ restaurant.opening_time|default:"10:00 AM" }} &nbsp; • &nbsp; 📍 {{ restaurant.address|default:"Jaipur" }}</p>
+          </div>
+        </div>
+        <div class="p-4 pt-0">
+          {% if restaurant.is_open %}<a href="{% url 'restaurant_menu' restaurant.id %}" class="btn btn-primary w-100 rounded-pill fw-bold py-2 shadow-sm" style="background-color:var(--qb-rust);border:none;">Claim this offer</a>{% else %}<button type="button" class="btn btn-secondary w-100 rounded-pill fw-bold py-2 border-0" onclick="openClosedRestaurantModal('{{ restaurant.name|escapejs }}');">🔒 Currently Closed</button>{% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  <div id="restaurant-empty-filter" class="discovery-empty {% if restaurants %}d-none{% endif %}">
+    <i class="fa-solid fa-tags"></i><h3>No active offers found</h3><p>Try again soon—new deals appear regularly.</p><a href="{% url 'all_restaurants' %}" class="btn btn-brand">Browse restaurants</a>
+  </div>
+</div>
+{% endblock %}

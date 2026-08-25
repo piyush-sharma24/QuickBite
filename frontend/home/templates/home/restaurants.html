@@ -1,0 +1,130 @@
+{% extends "base.html" %} {% load static %} {% block content %}
+
+<div class="container py-5" style="margin-top: 80px;">
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+      <h2 class="fw-bold display-6 mb-1" style="font-family: 'Fraunces', serif;">All QuickBite Restaurants</h2>
+      <p class="text-secondary mb-0">Browse all {{ restaurants|length }} top-rated restaurants, kitchens & eateries</p>
+    </div>
+    <span class="badge bg-warning text-dark rounded-pill px-4 py-2 fw-bold fs-6">{{ restaurants|length }} Restaurants Available</span>
+  </div>
+
+  <section class="discovery-toolbar mb-4" aria-label="Restaurant filters">
+    <div class="discovery-search">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input id="restaurant-filter-search" type="search" placeholder="Search restaurants or cuisines" aria-label="Search restaurants" />
+    </div>
+    <div class="filter-pills" role="group" aria-label="Restaurant filters">
+      <button class="filter-pill active" type="button" data-filter="all">All</button>
+      <button class="filter-pill" type="button" data-filter="open">Open now</button>
+      <button class="filter-pill" type="button" data-filter="offer">Offers</button>
+      <button class="filter-pill" type="button" data-filter="rating">4★ &amp; above</button>
+      <button class="filter-pill" type="button" data-filter="favourites"><i class="fa-solid fa-heart"></i> Saved</button>
+    </div>
+    <label class="sort-select" for="restaurant-sort">
+      <span>Sort</span>
+      <select id="restaurant-sort">
+        <option value="recommended">Recommended</option>
+        <option value="rating">Top rated</option>
+        <option value="name">Name: A–Z</option>
+      </select>
+    </label>
+  </section>
+
+  <p id="restaurant-result-count" class="text-secondary small mb-3" aria-live="polite"></p>
+
+  <style>
+    .grayscale-img {
+      filter: grayscale(100%) opacity(0.7);
+      transition: filter 0.3s ease;
+    }
+    .is-closed-card {
+      opacity: 0.88;
+      border: 1px solid #E2D8C7 !important;
+    }
+    .rest-rating-tag {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(0, 0, 0, 0.75);
+      color: #FFC107;
+      font-weight: 700;
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 20px;
+      backdrop-filter: blur(4px);
+      z-index: 2;
+    }
+    .rest-offer-tag {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: #D2601A;
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 20px;
+      z-index: 2;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+  </style>
+
+  <div id="restaurant-grid" class="row g-4">
+    {% for restaurant in restaurants %}
+    <div class="col-lg-3 col-md-6 d-flex align-items-stretch restaurant-card-col" data-restaurant-id="{{ restaurant.id }}" data-restaurant-name="{{ restaurant.name|lower }}" data-cuisine="{{ restaurant.cuisine|default:''|lower }}" data-open="{{ restaurant.is_open|yesno:'true,false' }}" data-offer="{% if restaurant.offer_badge %}true{% else %}false{% endif %}" data-rating="{{ restaurant.rating|default:0 }}">
+      <div class="restaurant-card w-100 shadow-sm border-0 rounded-4 overflow-hidden d-flex flex-column justify-content-between {% if not restaurant.is_open %}is-closed-card{% endif %}" style="background: #FCF9F3; border: 1px solid #E7DDC9 !important;">
+        <div>
+          <div class="restaurant-image position-relative" style="height: 180px; overflow: hidden;">
+            <img class="rest-img w-100 h-100 object-fit-cover {% if not restaurant.is_open %}grayscale-img{% endif %}" src="{{ restaurant.image_url }}" alt="{{ restaurant.name }}" />
+            <button class="favourite-button" type="button" data-favourite-id="{{ restaurant.id }}" aria-label="Save {{ restaurant.name }}" aria-pressed="false"><i class="fa-regular fa-heart"></i></button>
+            
+            {% if restaurant.offer_badge %}
+            <span class="rest-offer-tag">
+              {{ restaurant.offer_badge }}
+            </span>
+            {% endif %}
+
+            <span class="rest-rating-tag">
+              ⭐ {{ restaurant.rating }}
+            </span>
+          </div>
+
+          <div class="card-body p-3.5">
+            <h5 class="fw-bold text-dark mb-1" style="font-family: 'Fraunces', serif;">{{ restaurant.name }}</h5>
+            <p class="cuisine text-secondary small mb-2"><i class="fa-solid fa-utensils text-warning me-1"></i> {{ restaurant.cuisine }}</p>
+            <div class="restaurant-info text-muted small d-flex justify-content-between">
+              <span>🕒 {{ restaurant.opening_time|default:"10:00 AM" }}</span>
+              <span>📍 {{ restaurant.address|default:"Jaipur" }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-3 pt-0">
+          {% if restaurant.is_open %}
+          <a href="{% url 'restaurant_menu' restaurant.id %}" class="btn btn-primary w-100 rounded-pill fw-bold py-2 shadow-sm" style="background-color: var(--qb-rust); border: none;">
+            View Menu
+          </a>
+          {% else %}
+          <button type="button" class="btn btn-secondary w-100 rounded-pill fw-bold py-2 border-0" onclick="openClosedRestaurantModal('{{ restaurant.name|escapejs }}');">
+            🔒 Currently Closed
+          </button>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center py-5">
+      <i class="fa-solid fa-store-slash fs-1 text-muted mb-3 d-block"></i>
+      <h3 class="text-muted fw-bold">No Restaurants Available</h3>
+    </div>
+    {% endfor %}
+  </div>
+  <div id="restaurant-empty-filter" class="discovery-empty d-none">
+    <i class="fa-solid fa-utensils"></i>
+    <h3>No restaurants match those filters</h3>
+    <button type="button" class="btn btn-brand" data-clear-restaurant-filters>Clear filters</button>
+  </div>
+</div>
+
+{% endblock %}

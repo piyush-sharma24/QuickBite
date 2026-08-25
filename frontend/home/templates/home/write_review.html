@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container py-5" style="margin-top: 70px;">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card auth-card shadow">
+        <h2 class="fw-bold text-center mb-4 section-title">
+          ⭐ {% if review %}Edit Your Review{% else %}Rate Your Order{% endif %}
+        </h2>
+
+        {% if review %}
+        <div class="alert alert-success">
+          Your review has been submitted. You can edit it below anytime.
+        </div>
+        {% endif %}
+
+        <form method="POST" action="{% url 'submit_review' order.id %}" enctype="multipart/form-data">
+          {% csrf_token %}
+
+          <div class="mb-4">
+            <label for="rating" class="form-label">Rating</label>
+            <select id="rating" name="rating" class="form-select" required>
+              <option value="">Select Rating</option>
+              <option value="5" {% if review.rating == 5 %}selected{% endif %}>⭐⭐⭐⭐⭐ Excellent</option>
+              <option value="4" {% if review.rating == 4 %}selected{% endif %}>⭐⭐⭐⭐ Very Good</option>
+              <option value="3" {% if review.rating == 3 %}selected{% endif %}>⭐⭐⭐ Good</option>
+              <option value="2" {% if review.rating == 2 %}selected{% endif %}>⭐⭐ Fair</option>
+              <option value="1" {% if review.rating == 1 %}selected{% endif %}>⭐ Poor</option>
+            </select>
+          </div>
+
+          <div class="mb-4">
+            <label for="review" class="form-label">Review</label>
+            <textarea
+              id="review"
+              name="review"
+              rows="5"
+              class="form-control"
+              placeholder="Tell us about your experience..."
+              required>{% if review %}{{ review.review }}{% endif %}</textarea>
+          </div>
+
+          <div class="mb-4">
+            <label for="photo" class="form-label">Add a Photo (optional)</label>
+            {% if review.photo %}
+            <div class="mb-2">
+              <img src="{{ review.photo }}" alt="Uploaded Review Photo" width="100" class="rounded shadow-sm" />
+            </div>
+            {% endif %}
+            <input type="file" id="photo" name="photo" class="form-control" accept="image/*" />
+          </div>
+
+          <button type="submit" class="btn btn-brand-lg w-100">
+            {% if review %}Update Review{% else %}Submit Review{% endif %}
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

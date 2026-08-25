@@ -1,0 +1,219 @@
+{% extends "base.html" %} {% load static %} {% block content %}
+
+<div class="container py-5" style="margin-top: 70px;">
+  <h2 class="fw-bold mb-4" style="font-family: 'Fraunces', serif;">Checkout</h2>
+
+  <form method="POST" action="{% url 'place_order' %}" id="checkoutForm">
+    {% csrf_token %}
+    <input type="hidden" name="applied_coupon" id="hiddenCouponCode" value="" />
+
+    <div class="row">
+      <div class="col-lg-7 mb-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4" style="background: #FCF9F3; border: 1px solid #E7DDC9 !important;">
+          <h4 class="fw-bold mb-3 text-dark" style="font-family: 'Fraunces', serif;">Delivery Details</h4>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label fw-bold text-dark">Name</label>
+              <input type="text" class="form-control rounded-3 p-2.5" name="name" value="{{ request.session.user_name }}" required />
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label class="form-label fw-bold text-dark">Phone</label>
+              <input type="text" class="form-control rounded-3 p-2.5" name="phone" placeholder="Enter phone number" required />
+            </div>
+          </div>
+
+          <h5 class="fw-bold mt-3 mb-3 text-dark">📍 Select Delivery Address</h5>
+          {% if addresses %}
+            {% for address in addresses %}
+            <div class="form-check p-3 mb-3 rounded-3 border bg-white shadow-sm">
+              <input class="form-check-input ms-0 me-3" type="radio" name="address_id" value="{{ address.id }}" id="addr_{{ address.id }}" {% if address.is_default or forloop.first %}checked{% endif %} />
+              <label class="form-check-label w-100" for="addr_{{ address.id }}">
+                <div class="d-flex justify-content-between align-items-center">
+                  <strong class="text-dark">{{ address.full_name }}</strong>
+                  <span class="badge bg-secondary text-capitalize">{{ address.address_type }}</span>
+                </div>
+                <div class="text-secondary small mt-1">
+                  {{ address.house }}, {{ address.area }}, {{ address.city }}, {{ address.state }} - {{ address.pincode }}
+                </div>
+              </label>
+            </div>
+            {% endfor %}
+          {% else %}
+            <div class="alert alert-warning rounded-3">
+              No saved addresses found. <a href="{% url 'add_address' %}" class="fw-bold">Add Address</a>
+            </div>
+          {% endif %}
+
+          <h5 class="fw-bold mt-4 mb-3 text-dark">💳 Payment Method</h5>
+          <div class="d-flex gap-3 flex-wrap">
+            <div class="form-check border p-3 rounded-3 bg-white flex-fill">
+              <input class="form-check-input ms-0 me-2" type="radio" name="payment_method" id="payCod" value="COD" checked />
+              <label class="form-check-label fw-bold text-dark" for="payCod">💵 Cash on Delivery</label>
+            </div>
+            <div class="form-check border p-3 rounded-3 bg-white flex-fill">
+              <input class="form-check-input ms-0 me-2" type="radio" name="payment_method" id="payUpi" value="UPI" />
+              <label class="form-check-label fw-bold text-dark" for="payUpi">📱 UPI</label>
+            </div>
+            <div class="form-check border p-3 rounded-3 bg-white flex-fill">
+              <input class="form-check-input ms-0 me-2" type="radio" name="payment_method" id="payCard" value="CARD" />
+              <label class="form-check-label fw-bold text-dark" for="payCard">💳 Credit / Debit Card</label>
+            </div>
+          </div>
+
+          <h5 class="fw-bold mt-4 mb-2 text-dark">Special Instructions</h5>
+          <textarea class="form-control rounded-3" rows="2" name="instructions" placeholder="Example: Less spicy, leave at door..."></textarea>
+
+          <!-- Auto Restaurant Offer Banner -->
+          {% if summary.auto_offer_name %}
+          <div class="card border-0 rounded-4 p-3 mt-4 text-white shadow-sm" style="background: linear-gradient(135deg, #D2601A 0%, #B34F13 100%);">
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+              <div class="d-flex align-items-center">
+                <i class="fa-solid fa-fire fs-3 text-warning me-3"></i>
+                <div>
+                  <h6 class="fw-bold mb-0 text-white" style="font-family: 'Fraunces', serif;">Restaurant Offer Auto-Applied!</h6>
+                  <small class="text-white-50">🔥 {{ summary.auto_offer_name }} (-₹{{ summary.auto_offer_discount }})</small>
+                </div>
+              </div>
+              <span class="badge bg-warning text-dark px-3 py-1.5 rounded-pill fw-bold">NO CODE REQUIRED</span>
+            </div>
+          </div>
+          {% endif %}
+
+          <!-- Manual Coupon Box -->
+          <div class="card border-0 rounded-4 p-4 mt-4 shadow-sm bg-white border">
+            <h5 class="fw-bold text-dark mb-2">🎁 Apply Platform Coupon</h5>
+            <div class="input-group mb-2">
+              <input type="text" id="couponCodeInput" class="form-control text-uppercase font-monospace p-2.5" placeholder="Enter Coupon (e.g. FIRST50, SAVE100, BANK150)" />
+              <button type="button" id="applyCouponBtn" class="btn btn-primary fw-bold px-4" style="background-color: var(--qb-rust); border: none;">Apply</button>
+            </div>
+            <div id="couponMessage" class="small fw-bold mt-2"></div>
+            <small class="text-muted d-block mt-2">Try codes: <span class="badge bg-light text-dark border">FIRST50</span> <span class="badge bg-light text-dark border">SAVE100</span> <span class="badge bg-light text-dark border">BANK150</span></small>
+          </div>
+
+          <button type="submit" class="btn btn-primary rounded-pill w-100 py-3 mt-4 fs-5 fw-bold shadow" style="background-color: #D2601A; border: none;">
+            Place Order
+          </button>
+        </div>
+      </div>
+
+      <!-- Right Column: Multi-Tier Order Summary -->
+      <div class="col-lg-5">
+        <div class="card border-0 shadow-sm rounded-4 p-4" style="background: #FCF9F3; border: 1px solid #E7DDC9 !important; position: sticky; top: 100px;">
+          <h4 class="fw-bold mb-3 text-dark" style="font-family: 'Fraunces', serif;">Order Summary</h4>
+          <p class="text-secondary small border-bottom pb-2 mb-3"><i class="fa-solid fa-store text-warning me-1"></i> Ordering from <strong>{{ summary.restaurant_name }}</strong></p>
+
+          <div class="mb-3 border-bottom pb-3">
+            {% for item in summary.items %}
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <div>
+                <span class="fw-semibold text-dark">{{ item.food_name }}</span>
+                <span class="badge bg-secondary ms-1">× {{ item.quantity }}</span>
+              </div>
+              <span class="fw-bold text-dark">₹ {{ item.total_price }}</span>
+            </div>
+            {% endfor %}
+          </div>
+
+          <!-- Price Engine Breakdown -->
+          <div class="border-bottom pb-3 mb-3">
+            <div class="d-flex justify-content-between text-secondary mb-2">
+              <span>Items Subtotal</span>
+              <span id="summarySubtotal" class="fw-bold text-dark">₹ {{ summary.subtotal }}</span>
+            </div>
+
+            {% if summary.auto_offer_discount > 0 %}
+            <div class="d-flex justify-content-between text-success mb-2">
+              <span>🔥 Restaurant Offer</span>
+              <span id="summaryAutoOffer" class="fw-bold">- ₹ {{ summary.auto_offer_discount }}</span>
+            </div>
+            {% endif %}
+
+            <div id="couponDiscountRow" class="d-flex justify-content-between text-success mb-2 {% if not summary.coupon_discount %}d-none{% endif %}">
+              <span>🎁 Coupon Discount (<span id="couponCodeBadge">{{ summary.applied_coupon_code }}</span>)</span>
+              <span id="summaryCouponDiscount" class="fw-bold">- ₹ {{ summary.coupon_discount }}</span>
+            </div>
+
+            <div class="d-flex justify-content-between text-secondary mb-2">
+              <span>Delivery Fee</span>
+              <span id="summaryDelivery" class="fw-bold text-dark">{% if summary.delivery_fee == 0 %}FREE{% else %}₹ {{ summary.delivery_fee }}{% endif %}</span>
+            </div>
+
+            <div class="d-flex justify-content-between text-secondary mb-2">
+              <span>Packaging Charge</span>
+              <span id="summaryPackaging" class="fw-bold text-dark">₹ {{ summary.packaging_fee }}</span>
+            </div>
+
+            <div class="d-flex justify-content-between text-secondary mb-2">
+              <span>Taxes (GST 5%)</span>
+              <span id="summaryTaxes" class="fw-bold text-dark">₹ {{ summary.taxes }}</span>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center pt-2">
+            <div>
+              <h4 class="fw-bold text-dark mb-0" style="font-family: 'Fraunces', serif;">Grand Total</h4>
+              <small class="text-secondary">Inclusive of all taxes</small>
+            </div>
+            <h3 id="summaryGrandTotal" class="fw-bold mb-0" style="color: #D2601A;">₹ {{ summary.grand_total }}</h3>
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+
+<script>
+  document.getElementById('applyCouponBtn').addEventListener('click', function() {
+    const code = document.getElementById('couponCodeInput').value.trim();
+    const msgEl = document.getElementById('couponMessage');
+    if (!code) {
+      msgEl.className = "small fw-bold mt-2 text-danger";
+      msgEl.textContent = "Please enter a coupon code.";
+      return;
+    }
+
+    msgEl.className = "small fw-bold mt-2 text-info";
+    msgEl.textContent = "Validating coupon...";
+
+    fetch("{% url 'ajax_apply_coupon' %}", {
+      method: "POST",
+      headers: {
+        "X-CSRFToken": "{{ csrf_token }}",
+        "Content-Type": "application/x-www-form-urlencoded"
+      },
+      body: new URLSearchParams({ coupon_code: code })
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.success) {
+        msgEl.className = "small fw-bold mt-2 text-success";
+        msgEl.textContent = data.message;
+
+        document.getElementById('hiddenCouponCode').value = data.summary.applied_coupon_code;
+
+        // Update Summary Breakdown
+        const s = data.summary;
+        document.getElementById('summarySubtotal').textContent = "₹ " + s.subtotal;
+        
+        const couponRow = document.getElementById('couponDiscountRow');
+        couponRow.classList.remove('d-none');
+        document.getElementById('couponCodeBadge').textContent = s.applied_coupon_code;
+        document.getElementById('summaryCouponDiscount').textContent = "- ₹ " + s.coupon_discount;
+
+        document.getElementById('summaryTaxes').textContent = "₹ " + s.taxes;
+        document.getElementById('summaryGrandTotal').textContent = "₹ " + s.grand_total;
+      } else {
+        msgEl.className = "small fw-bold mt-2 text-danger";
+        msgEl.textContent = data.error || "Failed to apply coupon.";
+      }
+    })
+    .catch(err => {
+      msgEl.className = "small fw-bold mt-2 text-danger";
+      msgEl.textContent = "Error connecting to server.";
+    });
+  });
+</script>
+
+{% endblock %}

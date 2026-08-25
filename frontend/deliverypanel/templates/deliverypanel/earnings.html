@@ -1,0 +1,75 @@
+{% extends "deliverypanel/base.html" %}
+
+{% block title %}Earnings | QuickBite Delivery{% endblock %}
+
+{% block content %}
+<div class="mx-auto" style="max-width: 950px;">
+  <div class="mb-4">
+    <h1 class="fw-bold mb-1" style="font-size: 2.25rem;">Earnings & Payouts</h1>
+    <p class="text-secondary mb-0">Track your daily, weekly, and total earnings breakdown.</p>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <div class="col-md-4">
+      <div class="qb-card p-4 bg-white h-100">
+        <div class="text-secondary small text-uppercase fw-bold mb-1">Today's Earnings</div>
+        <h2 class="fw-bold text-success mb-0" style="font-family: var(--font-serif); font-size: 2.25rem;">
+          ₹{{ earnings.today_earnings|default:0 }}
+        </h2>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="qb-card p-4 bg-white h-100">
+        <div class="text-secondary small text-uppercase fw-bold mb-1">This Week's Earnings</div>
+        <h2 class="fw-bold mb-0" style="font-family: var(--font-serif); font-size: 2.25rem; color: var(--rust);">
+          ₹{{ earnings.week_earnings|default:0 }}
+        </h2>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="qb-card p-4 bg-white h-100">
+        <div class="text-secondary small text-uppercase fw-bold mb-1">Total Lifetime Earnings</div>
+        <h2 class="fw-bold text-dark mb-0" style="font-family: var(--font-serif); font-size: 2.25rem;">
+          ₹{{ earnings.total_earnings|default:0 }}
+        </h2>
+      </div>
+    </div>
+  </div>
+
+  <div class="qb-card p-4 bg-white">
+    <h3 class="fw-bold mb-3" style="font-size: 1.5rem;">Itemized Delivery Payouts</h3>
+
+    {% if earnings.history %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Order ID</th>
+              <th>Restaurant</th>
+              <th>Customer</th>
+              <th>Date/Time</th>
+              <th class="text-end">Payout Fee</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in earnings.history %}
+            <tr>
+              <td class="fw-bold" style="font-family: var(--font-serif);">#{{ item.order_id|slice:":8" }}</td>
+              <td>{{ item.restaurant_name }}</td>
+              <td>{{ item.customer_name }}</td>
+              <td class="small text-secondary">{{ item.delivered_at|default:"—" }}</td>
+              <td class="text-end fw-bold text-success fs-5" style="font-family: var(--font-serif);">+ ₹{{ item.delivery_fee }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="text-center py-4 text-secondary">
+        <i class="fa-solid fa-receipt fs-1 mb-2 text-muted"></i>
+        <p class="mb-0">No payouts recorded yet. Deliver orders to see your payout list.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

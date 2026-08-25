@@ -1,0 +1,148 @@
+{% extends "adminpanel/base_admin.html" %}
+
+{% block content %}
+
+<div class="container-fluid px-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <div class="admin-eyebrow">FLEET MANAGEMENT</div>
+            <div class="admin-title mb-0">🛵 Delivery Partners & Riders</div>
+        </div>
+    </div>
+
+    <div class="data-card row-gap mt-3">
+
+        <div class="data-card-head">
+            <h4 class="mb-0">Delivery Fleet Network</h4>
+            <span class="badge bg-warning text-dark rounded-pill px-3 py-1 fw-bold">{{ partners|length }} Registered Partners</span>
+        </div>
+
+        <div class="data-card-body p-0">
+
+            <div class="table-responsive">
+
+                <table class="table align-middle mb-0">
+
+                    <thead>
+                        <tr>
+                            <th class="ps-4">Photo</th>
+                            <th>Partner Name</th>
+                            <th>Email Address</th>
+                            <th>Phone</th>
+                            <th>Vehicle Specs</th>
+                            <th>Approval Status</th>
+                            <th class="pe-4 text-end">Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                    {% for partner in partners %}
+
+                        <tr>
+
+                            <td class="ps-4">
+
+                                <img
+                                    src="http://127.0.0.1:8000/{{ partner.profile_photo }}"
+                                    width="54"
+                                    height="54"
+                                    class="rounded-circle shadow-sm"
+                                    style="object-fit:cover; border: 2px solid var(--qb-border);"
+                                >
+
+                            </td>
+
+                            <td class="fw-bold fs-6">{{ partner.full_name }}</td>
+
+                            <td class="text-secondary">{{ partner.email }}</td>
+
+                            <td class="text-secondary font-monospace">{{ partner.phone }}</td>
+
+                            <td>
+
+                                <span class="badge bg-light text-dark border text-capitalize fw-semibold">{{ partner.vehicle_type }}</span>
+
+                                <br>
+
+                                <small class="text-secondary font-monospace">
+
+                                    {{ partner.vehicle_number }}
+
+                                </small>
+
+                            </td>
+
+                            <td>
+
+                                {% if partner.approval_status == "approved" %}
+
+                                    <span class="badge-status badge-delivered">
+
+                                        ✓ Approved
+
+                                    </span>
+
+                                {% elif partner.approval_status == "pending" %}
+
+                                    <span class="badge-status badge-pending">
+
+                                        ⏳ Pending Review
+
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="badge-status badge-cancelled">
+
+                                        ✕ Rejected
+
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td class="pe-4 text-end">
+
+                                <a
+                                    href="{% url 'delivery_partner_details' partner.partner_id %}"
+                                    class="btn-admin-view text-decoration-none"
+                                >
+
+                                    <i class="fa-solid fa-id-card me-1"></i> View Partner Profile
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+
+                            <td colspan="7" class="text-center py-5 text-muted">
+
+                                No delivery partners registered yet.
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

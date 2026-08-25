@@ -1,0 +1,191 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta charset="UTF-8">
+    <title>Access Denied | QuickBite</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:Poppins,sans-serif;
+        }
+
+        body{
+
+            height:100vh;
+
+            display:flex;
+            justify-content:center;
+            align-items:center;
+
+            background:#fafafa;
+
+        }
+
+        .card-box{
+
+            width:520px;
+
+            background:white;
+
+            border-radius:20px;
+
+            padding:50px;
+
+            text-align:center;
+
+            box-shadow:0 20px 60px rgba(0,0,0,.08);
+
+        }
+
+        .emoji{
+
+            font-size:80px;
+
+            margin-bottom:20px;
+
+        }
+
+        h1{
+
+            font-size:42px;
+
+            font-weight:700;
+
+            color:#dc3545;
+
+        }
+
+        h4{
+
+            margin-top:15px;
+
+            font-weight:600;
+
+        }
+
+        p{
+
+            color:#666;
+
+            margin-top:15px;
+
+            line-height:30px;
+
+            font-size:18px;
+
+        }
+
+        .btn-home{
+
+            margin-top:35px;
+
+            background:#e63946;
+
+            color:white;
+
+            border:none;
+
+            border-radius:12px;
+
+            padding:14px 40px;
+
+            text-decoration:none;
+
+            display:inline-block;
+
+            font-size:18px;
+
+            transition:.3s;
+
+        }
+
+        .btn-home:hover{
+
+            background:#c1121f;
+            color:white;
+
+        }
+
+        .count{
+
+            margin-top:25px;
+
+            color:#888;
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="card-box">
+
+    <div class="emoji">
+        🚫
+    </div>
+
+    <h1>401</h1>
+
+    <h4>Access Denied</h4>
+
+    <p>
+
+        Sorry!<br>
+
+        Invalid Username or Password.<br><br>
+
+        Only authorized QuickBite administrators
+        can access this panel.
+
+    </p>
+
+    <a href="/" class="btn-home">
+
+        ← Back To Home
+
+    </a>
+
+    <div class="count">
+
+        Redirecting to Home in <span id="timer">5</span> seconds...
+
+    </div>
+
+</div>
+
+<script>
+
+let time = 5;
+
+let timer = document.getElementById("timer");
+
+let interval = setInterval(function(){
+
+    time--;
+
+    timer.innerHTML = time;
+
+    if(time<=0){
+
+        clearInterval(interval);
+
+        window.location.href="/";
+
+    }
+
+},1000);
+
+</script>
+
+</body>
+</html>

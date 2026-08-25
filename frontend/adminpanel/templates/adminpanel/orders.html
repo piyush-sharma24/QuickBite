@@ -1,0 +1,118 @@
+{% extends "adminpanel/base_admin.html" %} {% block content %}
+
+<div class="container-fluid px-4">
+  <div class="admin-eyebrow">ORDER FULFILLMENT CONTROL</div>
+  <div class="admin-title">📦 All Platform Orders</div>
+  <div class="admin-sub">
+    Track and manage every order moving through the QuickBite platform.
+  </div>
+
+  <div class="stat-row">
+    <div class="stat-card" style="--accent: var(--qb-mustard);">
+      <div class="stat-header-flex">
+        <div class="stat-icon stat-icon-mustard">⏳</div>
+        <span class="badge-status badge-pending">Pending</span>
+      </div>
+      <div class="stat-value">{{ pending_count }}</div>
+      <div class="stat-label">Pending Orders</div>
+    </div>
+
+    <div class="stat-card" style="--accent: var(--qb-rust);">
+      <div class="stat-header-flex">
+        <div class="stat-icon stat-icon-rust">🔥</div>
+        <span class="badge-status badge-preparing">Preparing</span>
+      </div>
+      <div class="stat-value">{{ preparing_count }}</div>
+      <div class="stat-label">Preparing Orders</div>
+    </div>
+
+    <div class="stat-card" style="--accent: var(--qb-olive);">
+      <div class="stat-header-flex">
+        <div class="stat-icon stat-icon-olive">✅</div>
+        <span class="badge-status badge-delivered">Delivered</span>
+      </div>
+      <div class="stat-value">{{ delivered_count }}</div>
+      <div class="stat-label">Delivered Orders</div>
+    </div>
+
+    <div class="stat-card" style="--accent: var(--qb-rust-dark);">
+      <div class="stat-header-flex">
+        <div class="stat-icon stat-icon-ink">🚫</div>
+        <span class="badge-status badge-cancelled">Cancelled</span>
+      </div>
+      <div class="stat-value">{{ cancelled_count }}</div>
+      <div class="stat-label">Cancelled Orders</div>
+    </div>
+  </div>
+
+  <form method="GET" class="filter-bar row-gap mt-4">
+    <label class="fw-bold text-dark mb-0 me-2"><i class="fa-solid fa-filter me-1"></i> Filter Status:</label>
+    <select name="status" class="form-select">
+      <option value="">All Orders</option>
+      <option value="Pending" {% if selected_status == "Pending" %}selected{% endif %}>Pending</option>
+      <option value="Preparing" {% if selected_status == "Preparing" %}selected{% endif %}>Preparing</option>
+      <option value="Out for Delivery" {% if selected_status == "Out for Delivery" %}selected{% endif %}>Out for Delivery</option>
+      <option value="Delivered" {% if selected_status == "Delivered" %}selected{% endif %}>Delivered</option>
+      <option value="Cancelled" {% if selected_status == "Cancelled" %}selected{% endif %}>Cancelled</option>
+    </select>
+
+    <button class="btn-admin-brand"><i class="fa-solid fa-magnifying-glass me-1"></i> Apply Filter</button>
+  </form>
+
+  <div class="data-card row-gap">
+    <div class="data-card-head">
+      <h4>Order Management Feed</h4>
+      <span class="badge bg-warning text-dark rounded-pill px-3 py-1 fw-bold">{{ orders|length }} Orders Shown</span>
+    </div>
+    <div class="data-card-body p-0">
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead>
+            <tr>
+              <th class="ps-4">Order ID</th>
+              <th>Customer User ID</th>
+              <th>Total Amount</th>
+              <th>Fulfillment Status</th>
+              <th class="pe-4 text-end">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for order in orders %}
+            <tr>
+              <td class="ps-4 font-monospace fw-bold text-dark">#{{ order.id|slice:":10" }}...</td>
+              <td class="font-monospace text-secondary">{{ order.user_id }}</td>
+              <td class="fw-bold text-success">₹{{ order.total_amount }}</td>
+              <td>
+                {% if order.status == "Pending" %}
+                <span class="badge-status badge-pending">{{ order.status }}</span>
+                {% elif order.status == "Preparing" %}
+                <span class="badge-status badge-preparing">{{ order.status }}</span>
+                {% elif order.status == "Out for Delivery" %}
+                <span class="badge-status badge-out_for_delivery">{{ order.status }}</span>
+                {% elif order.status == "Delivered" %}
+                <span class="badge-status badge-delivered">{{ order.status }}</span>
+                {% elif order.status == "Cancelled" %}
+                <span class="badge-status badge-cancelled">{{ order.status }}</span>
+                {% else %}
+                <span class="badge-status badge-other">{{ order.status }}</span>
+                {% endif %}
+              </td>
+              <td class="pe-4 text-end">
+                <a href="{% url 'admin_order_details' order.id %}" class="btn-admin-view text-decoration-none">
+                  <i class="fa-solid fa-eye me-1"></i> View Details
+                </a>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="5" class="text-center py-5 text-muted">No Orders Found</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "adminpanel/base_admin.html" %} {% load static %} {% block content %}
+
+<div class="container-fluid px-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <div class="admin-eyebrow">Menu Management</div>
+      <div class="admin-title mb-0">🍔 Restaurant Menu</div>
+    </div>
+
+    <a href="{% url 'add_food' restaurant_id %}" class="btn-admin-brand">
+      ➕ Add Food
+    </a>
+  </div>
+
+  <div class="row">
+    {% for item in menu %}
+
+    <div class="col-lg-4 col-md-6 mb-4">
+      <div class="stat-card p-0" style="--accent: #00a86b; overflow: hidden">
+        <img
+          src="{% static 'images/' %}{{ item.image }}"
+          class="w-100"
+          style="height: 200px; object-fit: cover"
+        />
+
+        <div class="p-3">
+          <h4 class="mb-1">{{ item.food_name }}</h4>
+          <p class="meta-line mb-2">
+            <strong>Category:</strong> {{ item.category }}
+          </p>
+          <h5 class="text-success mb-3">₹{{ item.price }}</h5>
+
+          <div class="d-flex gap-2">
+            <a href="{% url 'edit_food' item.id %}" class="btn-admin-edit"
+              >✏ Edit</a
+            >
+            <a
+              href="{% url 'delete_food' item.id %}"
+              class="btn-admin-delete"
+              onclick="
+                return confirm(
+                  'Are you sure you want to delete this food item?',
+                );
+              "
+            >
+              🗑 Delete
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {% empty %}
+
+    <div class="col-12">
+      <div class="alert alert-warning">No Food Items Found</div>
+    </div>
+
+    {% endfor %}
+  </div>
+</div>
+
+{% endblock %}

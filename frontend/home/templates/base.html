@@ -1,0 +1,324 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>QuickBite | Smart Food Delivery</title>
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..800;1,9..144,400..800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Poppins:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/hero.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/search.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/cart.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/profile.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/customer-experience.css' %}" />
+  </head>
+
+  <body>
+    <nav class="navbar navbar-expand-lg fixed-top custom-navbar">
+      <div class="container">
+        <a class="navbar-brand logo" href="{% url 'home' %}">
+          <img
+            src="{% static 'images/logo-icon.png' %}"
+            alt="QuickBite"
+            class="logo-icon"
+            onerror="this.style.display = 'none'"
+          />
+          Quick<span>Bite</span>
+        </a>
+
+        <div class="deliver-to d-none d-lg-flex">
+          <span class="pin">📍</span>
+          <div>
+            <small>Deliver to</small>
+            <div class="deliver-city">
+              Jaipur, Rajasthan
+              <span class="chev">▾</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex align-items-center gap-2 ms-auto me-2 d-lg-none">
+          <a href="{% url 'cart' %}" class="cart-btn position-relative me-2">
+            <i class="bi bi-cart3 fs-4"></i>
+            <span
+              id="cart-badge-mobile"
+              class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger {% if cart_count == 0 %}d-none{% endif %}"
+            >
+              {{ cart_count }}
+            </span>
+          </a>
+        </div>
+
+        <button
+          class="navbar-toggler p-2"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarNav"
+          aria-label="Toggle navigation"
+        >
+          ☰
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <div class="deliver-to-mobile d-lg-none my-2 p-2 rounded bg-light border d-flex align-items-center gap-2">
+            <span class="pin">📍</span>
+            <div>
+              <small class="text-muted d-block" style="font-size: 10px;">Deliver to</small>
+              <div class="deliver-city fw-bold text-dark" style="font-size: 13px;">
+                Jaipur, Rajasthan
+              </div>
+            </div>
+          </div>
+
+          <ul class="navbar-nav mx-auto my-2 my-lg-0">
+            <li class="nav-item">
+              <a class="nav-link active" href="{% url 'home' %}"> Home </a>
+            </li>
+
+            <li class="nav-item">
+              <a
+                class="nav-link {% if request.resolver_match.url_name == 'all_restaurants' %}active{% endif %}"
+                href="{% url 'all_restaurants' %}"
+              >
+                Restaurants
+              </a>
+            </li>
+
+            <li class="nav-item">
+              <a class="nav-link {% if request.resolver_match.url_name == 'offers' %}active{% endif %}" href="{% url 'offers' %}"> Offers </a>
+            </li>
+
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'orders' %}"> Track Order </a>
+            </li>
+          </ul>
+
+          {% if request.session.user_id %}
+          <div class="d-flex align-items-center navbar-right flex-wrap gap-2 pt-2 pt-lg-0 border-top border-lg-0">
+            <a href="{% url 'cart' %}" class="cart-btn position-relative d-none d-lg-inline-block">
+              <i class="bi bi-cart3 fs-4"></i>
+
+              <span
+                id="cart-badge"
+                class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger {% if cart_count == 0 %}d-none{% endif %}"
+              >
+                {{ cart_count }}
+              </span>
+            </a>
+
+            <div class="dropdown">
+              <button
+                class="profile-dropdown-btn dropdown-toggle"
+                type="button"
+                data-bs-toggle="dropdown"
+                aria-expanded="false"
+              >
+                <div class="profile-avatar-small">
+                  {{ request.session.user_name|first|upper }}
+                </div>
+
+                <span class="profile-name">
+                  {{ request.session.user_name }}
+                </span>
+              </button>
+
+              <ul class="dropdown-menu dropdown-menu-end shadow">
+                <li>
+                  <a class="dropdown-item" href="{% url 'profile' %}">
+                    👤 My Profile
+                  </a>
+                </li>
+
+                <li>
+                  <a class="dropdown-item" href="{% url 'orders' %}">
+                    📦 My Orders
+                  </a>
+                </li>
+
+                <li>
+                  <a class="dropdown-item" href="{% url 'addresses' %}">
+                    📍 Saved Addresses
+                  </a>
+                </li>
+
+                <li>
+                  <a class="dropdown-item" href="{% url 'change_password' %}">
+                    🔒 Change Password
+                  </a>
+                </li>
+
+                <li>
+                  <hr class="dropdown-divider" />
+                </li>
+
+                <li>
+                  <a
+                    class="dropdown-item text-danger"
+                    href="{% url 'logout' %}"
+                  >
+                    🚪 Logout
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          {% else %}
+
+          <div class="navbar-right d-flex align-items-center">
+            <a href="{% url 'cart' %}" class="cart-btn position-relative">
+              🛒 {% if cart_count > 0 %}
+              <span
+                class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+              >
+                {{ cart_count }}
+              </span>
+              {% endif %}
+            </a>
+
+            <a href="{% url 'login' %}" class="btn btn-outline-login">
+              Login
+            </a>
+
+            <a href="{% url 'register' %}" class="btn btn-login ms-2">
+              Register
+            </a>
+          </div>
+
+          {% endif %}
+        </div>
+      </div>
+    </nav>
+
+    <!-- Page Content -->
+    {% if messages %}
+    <div class="container mt-4 pt-3">
+      {% for message in messages %}
+      <div
+        class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show shadow-sm rounded-4"
+        role="alert"
+      >
+        <i class="fa-solid fa-triangle-exclamation me-2"></i> {{ message }}
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="alert"
+          aria-label="Close"
+        ></button>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %} {% block content %} {% endblock %}
+
+    <!-- Closed Restaurant Modal -->
+    <div
+      class="modal fade"
+      id="closedRestaurantModal"
+      tabindex="-1"
+      aria-labelledby="closedRestaurantModalLabel"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <div
+          class="modal-content border-0 shadow-lg rounded-4 overflow-hidden"
+          style="background: #fcf9f3; border: 1px solid #e7ddc9 !important"
+        >
+          <div
+            class="modal-header border-0 pb-0 text-center d-flex flex-column align-items-center pt-4"
+          >
+            <div
+              class="d-inline-flex align-items-center justify-content-center bg-danger bg-opacity-10 text-danger rounded-circle mb-3"
+              style="width: 64px; height: 64px"
+            >
+              <i
+                class="fa-solid fa-store-slash fs-2"
+                style="color: #d2601a"
+              ></i>
+            </div>
+            <h4
+              class="modal-title fw-bold text-dark mb-1"
+              id="closedRestaurantModalLabel"
+              style="font-family: &quot;Fraunces&quot;, serif"
+            >
+              Restaurant Currently Closed
+            </h4>
+          </div>
+          <div class="modal-body text-center px-4 py-3">
+            <p class="text-secondary mb-0 fs-6">
+              Sorry!
+              <strong id="closedRestaurantNameText" class="text-dark"
+                >This restaurant</strong
+              >
+              is currently not accepting orders. Please check back later or
+              explore other live kitchens near you.
+            </p>
+          </div>
+          <div
+            class="modal-footer border-0 pt-0 pb-4 px-4 d-flex justify-content-center gap-2"
+          >
+            <button
+              type="button"
+              class="btn btn-outline-secondary rounded-pill px-4 fw-bold"
+              data-bs-dismiss="modal"
+            >
+              OK
+            </button>
+            <a
+              href="{% url 'home' %}#restaurants"
+              class="btn btn-primary rounded-pill px-4 fw-bold"
+              data-bs-dismiss="modal"
+              style="background-color: #d2601a; border: none"
+            >
+              View Other Restaurants
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'js/customer-experience.js' %}" defer></script>
+
+    <script>
+      window.addEventListener("scroll", function () {
+        const navbar = document.querySelector(".custom-navbar");
+        if (window.scrollY > 40) {
+          navbar.classList.add("navbar-scrolled");
+        } else {
+          navbar.classList.remove("navbar-scrolled");
+        }
+      });
+
+      function openClosedRestaurantModal(restaurantName) {
+        const nameEl = document.getElementById("closedRestaurantNameText");
+        if (nameEl) nameEl.textContent = restaurantName || "This restaurant";
+        const modalEl = document.getElementById("closedRestaurantModal");
+        if (modalEl) {
+          const bsModal = new bootstrap.Modal(modalEl);
+          bsModal.show();
+        }
+      }
+    </script>
+  </body>
+</html>

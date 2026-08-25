@@ -1,0 +1,67 @@
+{% extends "restaurantpanel/base.html" %}
+
+{% block title %}Customer Reviews{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="fw-bold mb-1" style="font-family: var(--font-display);">Customer Reviews</h2>
+      <p class="text-secondary mb-0">See what customers are saying about your restaurant and menu items.</p>
+    </div>
+  </div>
+
+  {% if reviews %}
+
+  <div class="row">
+    {% for review in reviews %}
+
+    <div class="col-lg-6 mb-4">
+      <div class="card shadow-sm h-100 border-0 rounded-4 overflow-hidden" style="background: #FCF9F3;">
+        <div class="card-body p-4 d-flex flex-column">
+          <div class="d-flex justify-content-between align-items-start mb-3">
+            <div>
+              <h5 class="fw-bold text-dark mb-1">
+                <i class="fa-solid fa-circle-user text-primary me-1"></i>
+                {{ review.customer_name|default:"Customer" }}
+              </h5>
+              <small class="text-secondary">
+                <i class="fa-solid fa-clock me-1"></i> {{ review.created_at|slice:":10" }}
+              </small>
+            </div>
+
+            <span class="badge bg-warning text-dark px-3 py-2 rounded-pill fs-6 fw-bold">
+              ⭐ {{ review.rating }}/5
+            </span>
+          </div>
+
+          <div class="p-3 rounded-3 mb-3" style="background: #F4ECE1; border-left: 4px solid var(--primary, #D2601A);">
+            <small class="text-uppercase fw-bold text-muted d-block mb-1" style="font-size: 0.75rem; letter-spacing: 0.5px;">Reviewed Food Item:</small>
+            <span class="fw-bold text-dark fs-6">
+              🍽 {{ review.food_name|default:"Order Item" }}
+            </span>
+          </div>
+
+          <p class="mb-0 text-secondary fst-italic mt-auto">"{{ review.review|default:"No comment provided." }}"</p>
+        </div>
+      </div>
+    </div>
+
+    {% endfor %}
+  </div>
+
+  {% else %}
+
+  <div class="card shadow-sm border-0 rounded-4" style="background: #FCF9F3;">
+    <div class="card-body text-center py-5">
+      <i class="fa-solid fa-star fa-4x text-warning mb-3"></i>
+      <h4 class="fw-bold">No Reviews Yet</h4>
+      <p class="text-secondary mb-0">Customer reviews will appear here once customers rate your food items.</p>
+    </div>
+  </div>
+
+  {% endif %}
+</div>
+
+{% endblock %}

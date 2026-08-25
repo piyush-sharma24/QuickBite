@@ -1,0 +1,491 @@
+{% extends "restaurantpanel/base.html" %}
+{% load static %}
+
+{% block title %}Dashboard | QuickBite Restaurant{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+
+  <!-- 1. Top Availability Card (Centerpiece Control) -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="availability-hero-card {% if dashboard.restaurant.is_open %}is-active{% endif %} p-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+
+          <div class="d-flex align-items-center gap-3">
+            <div id="statusIconShape" class="stat-icon {% if dashboard.restaurant.is_open %}stat-icon-olive{% else %}stat-icon-ink{% endif %}" style="width: 54px; height: 54px; font-size: 1.5rem;">
+              <i id="statusIcon" class="fa-solid {% if dashboard.restaurant.is_open %}fa-store{% else %}fa-store-slash{% endif %}"></i>
+            </div>
+            <div>
+              <div class="d-flex align-items-center gap-2 mb-1">
+                <h4 class="fw-bold mb-0" style="font-family: var(--font-display);">Restaurant Kitchen Status</h4>
+                <div id="statusBadgeContainer">
+                  {% if dashboard.restaurant.is_open %}
+                  <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1 fw-bold">
+                    <span class="pulse-dot-green me-1"></span> KITCHEN IS LIVE & ACCEPTING ORDERS
+                  </span>
+                  {% else %}
+                  <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle rounded-pill px-3 py-1 fw-bold">
+                    <i class="fa-solid fa-circle me-1 small"></i> INACTIVE / CLOSED
+                  </span>
+                  {% endif %}
+                </div>
+              </div>
+              <p id="availabilityMessage" class="text-secondary mb-0 small">
+                {% if dashboard.restaurant.is_open %}
+                  ✨ Your kitchen is live! Customers can browse your menu and place online food orders right now.
+                {% else %}
+                  Your store is currently inactive and hidden from online customer searches.
+                {% endif %}
+              </p>
+            </div>
+          </div>
+
+          <!-- Active ON/OFF Switch — NO form, AJAX only -->
+          <div class="form-check form-switch d-flex align-items-center gap-3 ps-0 ms-md-auto bg-white p-3 rounded-4 border shadow-sm">
+            <label class="form-check-label fw-bold text-dark m-0" for="restaurantActiveToggle">
+              Live Kitchen Switch
+            </label>
+            <input
+              class="form-check-input ms-2"
+              type="checkbox"
+              role="switch"
+              id="restaurantActiveToggle"
+              {% if dashboard.restaurant.is_open %}checked{% endif %}
+              style="width: 3.2rem; height: 1.6rem; cursor: pointer;"
+            />
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Header & Welcome Bar -->
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+    <div>
+      <h1 class="fw-bold mb-1" style="font-size: 2.25rem;">
+        Welcome back, {{ dashboard.restaurant.restaurant_name|default:"Restaurant Owner" }}! 👋
+      </h1>
+      <p class="text-secondary mb-0">Here is your daily performance summary, orders queue, and revenue insights.</p>
+    </div>
+  </div>
+
+  <!-- 3. KPI Cards Visual Hierarchy -->
+  <div class="row g-4 mb-4">
+    <!-- Today's Revenue (Hero Stat Card) -->
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="stat-card hero-revenue-card p-4 h-100">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+          <span class="text-uppercase fw-bold small" style="color: var(--primary); letter-spacing: 0.5px;">Today's Revenue</span>
+          <div class="stat-icon stat-icon-rust">
+            <i class="fa-solid fa-indian-rupee-sign"></i>
+          </div>
+        </div>
+        <div class="revenue-number">
+          ₹{{ dashboard.today_revenue|default:0 }}
+        </div>
+        <div class="mt-3 pt-3 border-top d-flex flex-wrap gap-2 justify-content-between align-items-center small">
+          <span class="stat-micro-pill pill-rust">Month: ₹{{ dashboard.month_revenue|default:0 }}</span>
+          <span class="stat-micro-pill pill-rust">Total: ₹{{ dashboard.revenue|default:0 }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Total Orders -->
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="stat-card p-4 h-100">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+          <span class="text-uppercase fw-bold small text-secondary">Total Orders</span>
+          <div class="stat-icon stat-icon-olive">
+            <i class="fa-solid fa-bag-shopping"></i>
+          </div>
+        </div>
+        <div class="fw-bold" style="font-family: var(--font-display); font-size: 2.5rem; color: var(--text);">
+          {{ dashboard.total_orders|default:0 }}
+        </div>
+        <div class="mt-3 pt-3 border-top d-flex gap-2 justify-content-between align-items-center">
+          <span class="stat-micro-pill pill-olive"><i class="fa-solid fa-check me-1"></i> {{ dashboard.delivered_orders|default:0 }} Delivered</span>
+          <span class="stat-micro-pill pill-danger"><i class="fa-solid fa-xmark me-1"></i> {{ dashboard.cancelled_orders|default:0 }} Cancelled</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Kitchen Queue -->
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="stat-card p-4 h-100">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+          <span class="text-uppercase fw-bold small text-secondary">Active Kitchen Queue</span>
+          <div class="stat-icon stat-icon-mustard">
+            <i class="fa-solid fa-fire"></i>
+          </div>
+        </div>
+        <div class="fw-bold" style="font-family: var(--font-display); font-size: 2.5rem; color: var(--text);">
+          {{ dashboard.pending_orders|add:dashboard.preparing_orders|default:0 }}
+        </div>
+        <div class="mt-3 pt-3 border-top d-flex gap-2 justify-content-between align-items-center">
+          <span class="stat-micro-pill pill-mustard"><i class="fa-regular fa-clock me-1"></i> {{ dashboard.pending_orders|default:0 }} Pending</span>
+          <span class="stat-micro-pill pill-rust"><i class="fa-solid fa-kitchen-set me-1"></i> {{ dashboard.preparing_orders|default:0 }} Preparing</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Average Rating -->
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="stat-card p-4 h-100">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+          <span class="text-uppercase fw-bold small text-secondary">Average Rating</span>
+          <div class="stat-icon stat-icon-ink">
+            <i class="fa-solid fa-star"></i>
+          </div>
+        </div>
+        <div>
+          <div class="d-flex align-items-center gap-2">
+            <div class="fw-bold" style="font-family: var(--font-display); font-size: 2.5rem; color: var(--text);">
+              {% if dashboard.average_rating > 0 %}{{ dashboard.average_rating }}{% else %}5.0{% endif %}
+            </div>
+            <div class="small">
+              <i class="fa-solid fa-star" style="color: var(--mustard);"></i>
+              <i class="fa-solid fa-star" style="color: var(--mustard);"></i>
+              <i class="fa-solid fa-star" style="color: var(--mustard);"></i>
+              <i class="fa-solid fa-star" style="color: var(--mustard);"></i>
+              <i class="fa-solid fa-star" style="color: var(--mustard);"></i>
+            </div>
+          </div>
+        </div>
+        <div class="mt-3 pt-3 border-top d-flex justify-content-between align-items-center small text-secondary">
+          <span>Reviews: <strong>{{ dashboard.total_reviews|default:0 }}</strong></span>
+          <span>Menu Items: <strong>{{ dashboard.total_menu|default:0 }}</strong></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Quick Actions Pills -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-sm-4 col-md">
+      <a href="{% url 'restaurant_orders' %}" class="quick-action-card">
+        <div class="icon-shape stat-icon-rust">
+          <i class="fa-solid fa-receipt"></i>
+        </div>
+        <span class="fw-bold small">Live Orders</span>
+      </a>
+    </div>
+    <div class="col-6 col-sm-4 col-md">
+      <a href="{% url 'restaurant_add_menu' %}" class="quick-action-card">
+        <div class="icon-shape stat-icon-olive">
+          <i class="fa-solid fa-plus"></i>
+        </div>
+        <span class="fw-bold small">Add Food</span>
+      </a>
+    </div>
+    <div class="col-6 col-sm-4 col-md">
+      <a href="{% url 'restaurant_menu' %}" class="quick-action-card">
+        <div class="icon-shape stat-icon-mustard">
+          <i class="fa-solid fa-utensils"></i>
+        </div>
+        <span class="fw-bold small">Manage Menu</span>
+      </a>
+    </div>
+    <div class="col-6 col-sm-4 col-md">
+      <a href="{% url 'restaurant_reviews' %}" class="quick-action-card">
+        <div class="icon-shape stat-icon-ink">
+          <i class="fa-solid fa-star"></i>
+        </div>
+        <span class="fw-bold small">Customer Reviews</span>
+      </a>
+    </div>
+    <div class="col-6 col-sm-4 col-md">
+      <a href="{% url 'restaurant_settings' %}" class="quick-action-card">
+        <div class="icon-shape" style="background: var(--cream); color: var(--text); border: 1px solid var(--border);">
+          <i class="fa-solid fa-gear"></i>
+        </div>
+        <span class="fw-bold small">Settings</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- 5. Analytics Charts -->
+  <div class="row g-4 mb-4">
+    <div class="col-12 col-lg-8">
+      <div class="stat-card p-4 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div>
+            <h4 class="fw-bold mb-0" style="font-family: var(--font-display);">Revenue Breakdown (Last 7 Days)</h4>
+            <p class="text-secondary small mb-0">Daily sales performance & trends</p>
+          </div>
+          <span class="badge bg-white border text-dark fw-bold">₹ Sales</span>
+        </div>
+        <div style="position: relative; height: 280px; width: 100%;">
+          <canvas id="revenueChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-lg-4">
+      <div class="stat-card p-4 h-100">
+        <div class="mb-3">
+          <h4 class="fw-bold mb-0" style="font-family: var(--font-display);">Order Status Breakdown</h4>
+          <p class="text-secondary small mb-0">Distribution across kitchen workflow</p>
+        </div>
+        <div class="d-flex align-items-center justify-content-center" style="position: relative; height: 250px;">
+          <canvas id="orderChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. Top Selling Foods & Recent Activity Tabs -->
+  <div class="row g-4 mb-4">
+    <div class="col-12 col-lg-5">
+      <div class="stat-card p-4 h-100">
+        <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
+          <h4 class="fw-bold mb-0" style="font-family: var(--font-display);">Top 5 Selling Items</h4>
+          <span class="badge bg-warning-subtle text-warning border border-warning-subtle rounded-pill">By Quantity</span>
+        </div>
+
+        {% if dashboard.top_foods %}
+          {% for food in dashboard.top_foods %}
+          <div class="mb-3 {% if not forloop.last %}pb-2 border-bottom{% endif %}">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="fw-bold text-dark">{{ food.food_name }}</span>
+              <span class="stat-micro-pill pill-rust">
+                {{ food.orders }} sold
+              </span>
+            </div>
+            <div class="progress" style="height: 8px; background-color: var(--border); border-radius: 10px;">
+              <div
+                class="progress-bar rounded-pill"
+                style="background-color: var(--primary); width: {% if dashboard.total_orders %}{% widthratio food.orders dashboard.total_orders 100 %}{% else %}0{% endif %}%"
+              ></div>
+            </div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="text-center py-5 text-secondary">
+            <i class="fa-solid fa-box-open fs-1 d-block mb-2 text-muted"></i>
+            No item sales performance recorded yet.
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="col-12 col-lg-7">
+      <div class="stat-card p-4 h-100">
+        <ul class="nav nav-pills mb-3 border-bottom pb-2" id="activityTabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active fw-bold rounded-pill px-3 me-2" id="orders-tab" data-bs-toggle="tab" data-bs-target="#orders-tab-pane" type="button" role="tab">
+              <i class="fa-solid fa-receipt me-1"></i> Recent Orders
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link fw-bold rounded-pill px-3" id="reviews-tab" data-bs-toggle="tab" data-bs-target="#reviews-tab-pane" type="button" role="tab">
+              <i class="fa-solid fa-star me-1"></i> Recent Reviews
+            </button>
+          </li>
+        </ul>
+
+        <div class="tab-content" id="activityTabsContent">
+          <div class="tab-pane fade show active" id="orders-tab-pane" role="tabpanel" tabindex="0">
+            {% if dashboard.recent_orders %}
+            <div class="list-group list-group-flush">
+              {% for order in dashboard.recent_orders %}
+              <div class="list-group-item bg-transparent px-0 py-2 d-flex justify-content-between align-items-center border-bottom">
+                <div>
+                  <h6 class="mb-0 fw-bold" style="font-family: var(--font-display);">#{{ order.id|slice:":8"|upper }}</h6>
+                  <small class="text-secondary">Amount: <strong>₹{{ order.total_amount|default:"0" }}</strong></small>
+                </div>
+                <span class="badge {% if order.status == 'Pending' %}bg-warning-subtle text-warning border-warning {% elif order.status == 'Preparing' %}bg-primary-subtle text-primary border-primary {% elif order.status == 'Delivered' %}bg-success-subtle text-success border-success {% else %}bg-danger-subtle text-danger border-danger{% endif %} border rounded-pill fw-bold">
+                  {{ order.status }}
+                </span>
+              </div>
+              {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-5 text-secondary">
+              <i class="fa-solid fa-receipt fs-1 d-block mb-2 text-muted"></i>
+              No recent orders found.
+            </div>
+            {% endif %}
+          </div>
+
+          <div class="tab-pane fade" id="reviews-tab-pane" role="tabpanel" tabindex="0">
+            {% if dashboard.recent_reviews %}
+            <div class="list-group list-group-flush">
+              {% for review in dashboard.recent_reviews %}
+              <div class="list-group-item bg-transparent px-0 py-3 border-bottom">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                  <div>
+                    <div class="fw-bold text-dark mb-1">
+                      <i class="fa-solid fa-circle-user text-primary me-1"></i>
+                      {{ review.customer_name|default:"Customer" }}
+                    </div>
+                    <div class="small text-secondary">
+                      <i class="fa-solid fa-utensils text-warning me-1"></i>
+                      Item: <strong class="text-dark">{{ review.food_name|default:"Order Item" }}</strong>
+                    </div>
+                  </div>
+                  <div class="text-end">
+                    <span class="badge bg-warning text-dark px-2.5 py-1 rounded-pill fw-bold">
+                      ⭐ {{ review.rating }}/5
+                    </span>
+                    <small class="text-secondary d-block mt-1">{{ review.created_at|slice:":10" }}</small>
+                  </div>
+                </div>
+                <p class="mb-0 small text-secondary fst-italic">
+                  "{{ review.review|default:"No comment provided." }}"
+                </p>
+              </div>
+              {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-5 text-secondary">
+              <i class="fa-solid fa-comments fs-1 d-block mb-2 text-muted"></i>
+              No recent customer reviews found.
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Status Toast Notifications -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1100;">
+  <div id="statusToast" class="toast align-items-center text-white border-0 shadow-lg rounded-3" role="alert" aria-live="assertive" aria-atomic="true">
+    <div class="d-flex">
+      <div class="toast-body d-flex align-items-center gap-2">
+        <i id="toastIcon" class="fa-solid fa-circle-check fs-5"></i>
+        <span id="toastMessage" class="fw-bold">Status updated successfully</span>
+      </div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const toggleSwitch = document.getElementById("restaurantActiveToggle");
+  const toastEl = document.getElementById("statusToast");
+  const toastMessage = document.getElementById("toastMessage");
+  const toastIcon = document.getElementById("toastIcon");
+  const bsToast = toastEl ? new bootstrap.Toast(toastEl, { delay: 3500 }) : null;
+
+  function showToast(message, isOpen) {
+    if (!toastEl || !bsToast) return;
+    toastMessage.textContent = message;
+    if (isOpen) {
+      toastEl.className = "toast align-items-center text-white bg-success border-0 shadow";
+      toastIcon.className = "fa-solid fa-circle-check fs-5";
+    } else {
+      toastEl.className = "toast align-items-center text-white bg-secondary border-0 shadow";
+      toastIcon.className = "fa-solid fa-circle-xmark fs-5";
+    }
+    bsToast.show();
+  }
+
+  if (toggleSwitch) {
+    toggleSwitch.addEventListener("change", async function () {
+      const previous = !this.checked;
+      try {
+        const response = await fetch("{% url 'toggle_restaurant_status' %}", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": "{{ csrf_token }}",
+          },
+        });
+        const data = await response.json();
+        if (response.ok && (data.success !== false)) {
+          showToast(
+            data.message || (this.checked ? "Restaurant Kitchen Activated" : "Restaurant Kitchen Deactivated"),
+            this.checked
+          );
+          setTimeout(function () { location.reload(); }, 600);
+        } else {
+          toggleSwitch.checked = previous;
+          showToast(data.message || data.detail || "Failed to update status.", false);
+        }
+      } catch (error) {
+        toggleSwitch.checked = previous;
+        showToast("Network error. Could not update status.", false);
+      }
+    });
+  }
+
+  const revenueChartData = {{ dashboard.revenue_chart|default:"[]"|safe }};
+  const orderChartData = {{ dashboard.order_chart|default:"[]"|safe }};
+
+  const revenueCtx = document.getElementById("revenueChart");
+  if (revenueCtx && revenueChartData.length > 0) {
+    new Chart(revenueCtx, {
+      type: "line",
+      data: {
+        labels: revenueChartData.map(function (item) { return item.day; }),
+        datasets: [{
+          label: "Revenue (₹)",
+          data: revenueChartData.map(function (item) { return item.amount; }),
+          borderColor: "#D2601A",
+          backgroundColor: "rgba(210, 96, 26, 0.12)",
+          borderWidth: 3,
+          fill: true,
+          tension: 0.4,
+          pointBackgroundColor: "#D2601A",
+          pointRadius: 5,
+          pointHoverRadius: 7
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { display: false } },
+          y: {
+            beginAtZero: true,
+            ticks: { callback: function (value) { return "₹" + value; } }
+          }
+        }
+      }
+    });
+  }
+
+  const orderCtx = document.getElementById("orderChart");
+  if (orderCtx && orderChartData.length > 0) {
+    const colorMap = {
+      Pending: "#C08A2E",
+      Preparing: "#D2601A",
+      Delivered: "#6B7654",
+      Cancelled: "#C0392B"
+    };
+    new Chart(orderCtx, {
+      type: "doughnut",
+      data: {
+        labels: orderChartData.map(function (item) { return item.status; }),
+        datasets: [{
+          data: orderChartData.map(function (item) { return item.count; }),
+          backgroundColor: orderChartData.map(function (item) {
+            return colorMap[item.status] || "#6B6255";
+          }),
+          borderWidth: 3,
+          borderColor: "#FCF9F3"
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: "bottom", labels: { boxWidth: 12, padding: 15, font: { family: "Plus Jakarta Sans" } } }
+        },
+        cutout: "68%"
+      }
+    });
+  }
+});
+</script>
+{% endblock %}

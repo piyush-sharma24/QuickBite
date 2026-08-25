@@ -1,0 +1,27 @@
+/* ============================================================
+   SIDEBAR — mobile overlay + scroll refinements
+   Core sidebar visual styling lives in dashboard.css;
+   this file handles the mobile backdrop + toggle mechanics.
+   ============================================================ */
+
+.sidebar::-webkit-scrollbar { width: 6px; }
+.sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,.25); border-radius: 10px; }
+.sidebar::-webkit-scrollbar-track { background: transparent; }
+
+/* dark backdrop behind sidebar when open on mobile */
+.sidebar-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(42, 35, 29, 0.45);
+  z-index: 999;
+}
+
+@media (max-width: 992px) {
+  body.sidebar-open .sidebar-backdrop {
+    display: block;
+  }
+  body.sidebar-open {
+    overflow: hidden;
+  }
+}

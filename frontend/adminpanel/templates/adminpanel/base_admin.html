@@ -1,0 +1,117 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>QuickBite — Admin Command Center</title>
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"
+    />
+    <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/admin.css' %}" />
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+
+  <body>
+    <nav class="navbar navbar-expand-lg navbar-custom sticky-top">
+      <div class="container-fluid px-3 px-md-4">
+        <a class="navbar-brand brand-logo me-auto me-lg-0" href="{% url 'admin_dashboard' %}">
+          <span class="brand-icon">🍔</span>
+          <span class="brand-text">
+            <span class="name d-block">QuickBite</span>
+            <span class="tagline">Admin Command Center</span>
+          </span>
+        </a>
+
+        <button
+          class="navbar-toggler border-0 p-2 text-dark ms-2"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#adminNavbarNav"
+          aria-controls="adminNavbarNav"
+          aria-expanded="false"
+          aria-label="Toggle navigation"
+        >
+          <i class="fa-solid fa-bars fs-4"></i>
+        </button>
+
+        <div class="collapse navbar-collapse mt-3 mt-lg-0" id="adminNavbarNav">
+          <div class="d-flex flex-column flex-lg-row align-items-lg-center gap-2 ms-auto py-2 py-lg-0">
+            <a
+              href="{% url 'admin_dashboard' %}"
+              class="nav-link-custom {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}"
+            >
+              <i class="fa-solid fa-chart-line small me-1"></i> Dashboard
+            </a>
+            <a
+              href="{% url 'admin_restaurants' %}"
+              class="nav-link-custom {% if request.resolver_match.url_name == 'admin_restaurants' or request.resolver_match.url_name == 'admin_restaurant_menu' or request.resolver_match.url_name == 'admin_edit_restaurant' or request.resolver_match.url_name == 'admin_add_restaurant' %}active{% endif %}"
+            >
+              <i class="fa-solid fa-store small me-1"></i> Restaurants
+            </a>
+            <a
+              href="{% url 'admin_orders' %}"
+              class="nav-link-custom {% if request.resolver_match.url_name == 'admin_orders' or request.resolver_match.url_name == 'admin_order_details' %}active{% endif %}"
+            >
+              <i class="fa-solid fa-box small me-1"></i> Orders
+            </a>
+            <a
+              href="{% url 'admin_users' %}"
+              class="nav-link-custom {% if request.resolver_match.url_name == 'admin_users' or request.resolver_match.url_name == 'admin_user_details' %}active{% endif %}"
+            >
+              <i class="fa-solid fa-users small me-1"></i> Users
+            </a>
+            <a
+              href="{% url 'delivery_partners' %}"
+              class="nav-link-custom {% if request.resolver_match.url_name == 'delivery_partners' or request.resolver_match.url_name == 'delivery_partner_details' %}active{% endif %}"
+            >
+              <i class="fa-solid fa-motorcycle small me-1"></i> Delivery Partners
+            </a>
+            <a
+              href="{% url 'admin_coupons' %}"
+              class="nav-link-custom {% if request.resolver_match.url_name == 'admin_coupons' %}active{% endif %}"
+            >
+              <i class="fa-solid fa-ticket small me-1"></i> Coupons
+            </a>
+
+            <a
+              href="{% url 'admin_logout' %}"
+              class="btn btn-pill btn-solid-brand ms-lg-2 mt-2 mt-lg-0"
+            >
+              <i class="fa-solid fa-right-from-bracket me-1"></i> Logout
+            </a>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <div class="admin-page">
+      {% if messages %}
+      <div class="container-fluid px-4 pt-2 pb-3">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show rounded-3 shadow-sm border-0" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% block content %}{% endblock %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>

@@ -1,0 +1,57 @@
+{% extends "base.html" %} {% load static %} {% block content %}
+
+<div class="container py-5" style="margin-top: 70px;">
+  <div class="d-flex justify-content-between align-items-center mb-5 flex-wrap gap-2">
+    <h2 class="fw-bold section-title">📍 Saved Addresses</h2>
+    <a href="{% url 'add_address' %}" class="btn btn-brand">+ Add New Address</a>
+  </div>
+
+  {% if addresses %}
+  <div class="row">
+    {% for address in addresses %}
+    <div class="col-lg-6 mb-4">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start">
+            <h5 class="fw-bold">
+              {% if address.address_type == "Home" %} 🏠 Home
+              {% elif address.address_type == "Work" %} 🏢 Work
+              {% elif address.address_type == "Office" %} 🏢 Office
+              {% else %} 📍 {{ address.address_type }}
+              {% endif %}
+            </h5>
+            {% if address.is_default %}
+            <span class="badge bg-success">Default</span>
+            {% endif %}
+          </div>
+
+          <h5 class="mt-3">{{ address.full_name }}</h5>
+          <p class="mb-1">{{ address.phone }}</p>
+          <p style="color: var(--qb-ink-soft);">
+            {{ address.house }}<br />
+            {{ address.area }}, {{ address.city }}<br />
+            {{ address.state }} - {{ address.pincode }}
+          </p>
+
+          <div class="mt-3">
+            <a href="{% url 'edit_address' address.id %}" class="btn btn-outline-primary btn-sm">Edit</a>
+            <a href="{% url 'delete_address' address.id %}" class="btn btn-outline-danger btn-sm" onclick="return confirm('Delete this address?');">Delete</a>
+            {% if not address.is_default %}
+            <a href="{% url 'make_default_address' address.id %}" class="btn btn-outline-success btn-sm">Make Default</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="text-center py-5">
+    <h2>No Saved Addresses</h2>
+    <p class="text-muted">Add your first delivery address.</p>
+    <a href="{% url 'add_address' %}" class="btn btn-brand">Add Address</a>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}

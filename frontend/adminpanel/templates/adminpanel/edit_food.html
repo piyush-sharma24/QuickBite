@@ -1,0 +1,94 @@
+{% extends "adminpanel/base_admin.html" %} {% block content %}
+
+<div class="container-fluid px-4">
+  <div class="col-lg-6 mx-auto">
+    <div class="admin-form-card">
+      <div class="admin-form-head brand-amber">
+        <h3>✏ Edit Food Item</h3>
+      </div>
+
+      <div class="admin-form-body">
+        <form method="POST">
+          {% csrf_token %}
+
+          <div class="mb-3">
+            <label>Food Name</label>
+            <input
+              type="text"
+              name="food_name"
+              class="form-control"
+              value="{{ food.food_name }}"
+              required
+            />
+          </div>
+
+          <div class="mb-3">
+            <label>Description</label>
+            <textarea name="description" class="form-control" required>
+{{ food.description }}</textarea
+            >
+          </div>
+
+          <div class="mb-3">
+            <label>Category</label>
+            <input
+              type="text"
+              name="category"
+              class="form-control"
+              value="{{ food.category }}"
+              required
+            />
+          </div>
+
+          <div class="mb-3">
+            <label>Price</label>
+            <input
+              type="number"
+              step="0.01"
+              name="price"
+              class="form-control"
+              value="{{ food.price }}"
+              required
+            />
+          </div>
+
+          <div class="mb-3">
+            <label>Preparation Time</label>
+            <input
+              type="number"
+              name="preparation_time"
+              class="form-control"
+              value="{{ food.preparation_time }}"
+              required
+            />
+          </div>
+
+          <div class="mb-3">
+            <label>Image</label>
+            <input
+              type="text"
+              name="image"
+              class="form-control"
+              value="{{ food.image }}"
+              required
+            />
+          </div>
+
+          <div class="form-check mb-4">
+            <input
+              type="checkbox"
+              class="form-check-input"
+              name="available"
+              {% if food.available %}checked{% endif %}
+            />
+            <label class="form-check-label">Available</label>
+          </div>
+
+          <button class="btn-admin-brand w-100">Update Food</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

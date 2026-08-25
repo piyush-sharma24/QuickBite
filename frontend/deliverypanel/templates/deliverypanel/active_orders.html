@@ -1,0 +1,131 @@
+{% extends "deliverypanel/base.html" %}
+
+{% block title %}My Active Orders | QuickBite Delivery{% endblock %}
+
+{% block content %}
+<div class="mx-auto" style="max-width: 850px;">
+  <div class="mb-4">
+    <h1 class="fw-bold mb-1" style="font-size: 2.25rem;">My Active Deliveries</h1>
+    <p class="text-secondary mb-0">Track and manage your ongoing food delivery tasks.</p>
+  </div>
+
+  {% if orders %}
+    {% for order in orders %}
+    <div class="qb-card p-4 mb-4 bg-white shadow-md rounded-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 pb-3 border-bottom">
+        <div>
+          <span class="text-secondary small text-uppercase fw-bold">Order Reference</span>
+          <h3 class="fw-bold text-dark mb-0" style="font-family: var(--font-serif);">
+            Order #{{ order.order_id|slice:":8" }}
+          </h3>
+        </div>
+
+        <div>
+          {% if order.status == "Accepted" or order.status == "Ready" %}
+            <span class="badge bg-warning-subtle text-warning border border-warning-subtle rounded-pill px-3 py-2 fw-bold">
+              <i class="fa-solid fa-clock me-1"></i> READY FOR PICKUP
+            </span>
+          {% elif order.status == "Picked Up" %}
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-3 py-2 fw-bold">
+              <i class="fa-solid fa-box me-1"></i> PICKED UP
+            </span>
+          {% elif order.status == "Out For Delivery" %}
+            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-2 fw-bold">
+              <i class="fa-solid fa-motorcycle me-1"></i> OUT FOR DELIVERY
+            </span>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="row g-3 mb-4">
+        <div class="col-md-6">
+          <div class="p-3 rounded-3" style="background: var(--bg-cream-soft); border: 1px solid var(--border-cream);">
+            <div class="small text-uppercase fw-bold text-secondary mb-1">
+              <i class="fa-solid fa-store me-1 text-rust"></i> Pickup From
+            </div>
+            <div class="fw-bold text-dark fs-5">{{ order.restaurant_name|default:"Restaurant" }}</div>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="p-3 rounded-3" style="background: var(--bg-cream-soft); border: 1px solid var(--border-cream);">
+            <div class="small text-uppercase fw-bold text-secondary mb-1">
+              <i class="fa-solid fa-location-dot me-1 text-rust"></i> Deliver To
+            </div>
+            <div class="fw-bold text-dark fs-5">{{ order.customer_name|default:"Customer" }}</div>
+            <div class="small text-secondary mt-1">{{ order.delivery_address|default:"" }}</div>
+            {% if order.phone %}
+            <div class="mt-2">
+              <a href="tel:{{ order.phone }}" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-bold">
+                <i class="fa-solid fa-phone me-1"></i> Call Customer ({{ order.phone }})
+              </a>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons depending on status -->
+      <div>
+        {% if order.status == "Accepted" or order.status == "Ready" %}
+          <div class="d-flex flex-wrap gap-2">
+            <form method="POST" action="{% url 'mark_picked_up' order.order_id %}" class="flex-grow-1">
+              {% csrf_token %}
+              <button type="submit" class="btn-rust w-100 py-3">
+                <i class="fa-solid fa-box-check me-2"></i> Confirm Picked Up from Restaurant
+              </button>
+            </form>
+            <form method="POST" action="{% url 'drop_order' order.order_id %}" onsubmit="return confirm('Are you sure you want to drop this order?');">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-outline-danger px-4 py-3 rounded-pill fw-bold">
+                <i class="fa-solid fa-xmark me-1"></i> Drop Order
+              </button>
+            </form>
+          </div>
+
+        {% elif order.status == "Picked Up" %}
+          <form method="POST" action="{% url 'mark_out_for_delivery' order.order_id %}">
+            {% csrf_token %}
+            <button type="submit" class="btn-rust w-100 py-3" style="background-color: var(--olive);">
+              <i class="fa-solid fa-motorcycle me-2"></i> Start Delivery to Customer
+            </button>
+          </form>
+
+        {% elif order.status == "Out For Delivery" %}
+          <div class="p-3 mb-3 rounded-3" style="background: var(--mustard-light); border: 1px solid var(--mustard);">
+            <div class="d-flex align-items-center gap-2 text-dark">
+              <i class="fa-solid fa-lock fs-5 text-warning"></i>
+              <div>
+                <strong>Customer Delivery Verification Code:</strong> Ask the customer for the 4-digit code displayed on their order tracking page.
+              </div>
+            </div>
+          </div>
+
+          <form method="POST" action="{% url 'verify_otp' order.order_id %}">
+            {% csrf_token %}
+            <div class="d-flex gap-2">
+              <input type="text" name="otp" class="form-control form-control-lg text-center fw-bold rounded-pill" placeholder="ENTER 4-DIGIT CODE" required maxlength="4" style="letter-spacing: 4px; border: 2px solid var(--border-cream);" />
+              <button type="submit" class="btn-rust px-4 py-3" style="white-space: nowrap; background-color: var(--olive);">
+                Verify & Confirm Delivery
+              </button>
+            </div>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+
+  {% else %}
+    <div class="qb-card p-5 text-center my-4">
+      <div style="font-size: 4rem;" class="mb-3">🛵</div>
+      <h3 class="fw-bold mb-2">No Active Deliveries Right Now</h3>
+      <p class="text-secondary max-w-md mx-auto mb-4" style="max-width: 460px;">
+        You don't have any ongoing order deliveries assigned to you right now. Go to available orders to claim a task!
+      </p>
+      <a href="{% url 'available_orders' %}" class="btn-rust text-decoration-none d-inline-block">
+        View Available Orders <i class="fa-solid fa-arrow-right ms-2"></i>
+      </a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

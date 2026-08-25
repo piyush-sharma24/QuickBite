@@ -1,0 +1,508 @@
+{% extends "base.html" %} {% load static %} {% block content %}
+
+<div class="container" style="margin-top: 110px">
+  <div class="text-center mb-4">
+    <h2 class="section-title mb-1">
+      🍽 {{ restaurant_name|default:"Restaurant Menu" }}
+    </h2>
+    <p class="text-secondary">
+      <i class="fa-solid fa-store text-warning me-1"></i> Live Kitchen Menu
+    </p>
+    {% if offers %}
+    <div class="row justify-content-center mb-4">
+      <div class="col-lg-8">
+        <div
+          class="card border-0 rounded-4 p-3 shadow-sm text-white"
+          style="background: linear-gradient(135deg, #d2601a 0%, #b34f13 100%)"
+        >
+          <div
+            class="d-flex align-items-center justify-content-between flex-wrap gap-2"
+          >
+            <div class="d-flex align-items-center">
+              <div
+                class="bg-white bg-opacity-20 rounded-circle p-2.5 me-3 text-center d-flex align-items-center justify-content-center"
+                style="width: 48px; height: 48px"
+              >
+                <i class="fa-solid fa-fire fs-4 text-warning"></i>
+              </div>
+              <div>
+                <h5
+                  class="fw-bold mb-0"
+                  style="font-family: &quot;Fraunces&quot;, serif"
+                >
+                  Special Restaurant Deal Available!
+                </h5>
+                <small class="text-white-50">
+                  {% for offer in offers %}
+                    🔥 {{ offer.offer_name }}
+                    {% if offer.min_order_amount > 0 %}(Min order ₹{{ offer.min_order_amount }}){% endif %}
+                    {% if not forloop.last %} • {% endif %}
+                  {% endfor %}
+                </small>
+              </div>
+            </div>
+            <span
+              class="badge bg-warning text-dark px-3 py-2 rounded-pill fw-bold"
+              style="letter-spacing: 0.5px"
+              >AUTO-APPLIES AT CHECKOUT</span
+            >
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Veg / Non-Veg Filter Bar -->
+
+    <div class="d-flex justify-content-center gap-2 mb-4">
+      <button
+        type="button"
+        class="btn btn-dark rounded-pill px-4 filter-btn active"
+        data-filter="all"
+      >
+        All Items
+      </button>
+      <button
+        type="button"
+        class="btn btn-outline-success rounded-pill px-4 filter-btn"
+        data-filter="veg"
+      >
+        🟢 Veg Only
+      </button>
+      <button
+        type="button"
+        class="btn btn-outline-danger rounded-pill px-4 filter-btn"
+        data-filter="non-veg"
+      >
+        🔴 Non-Veg Only
+      </button>
+    </div>
+
+    <div class="row" id="foodItemsGrid">
+      {% for item in menu_items %}
+      <div
+        class="col-md-4 mb-4 food-item-col"
+        data-veg="{% if item.is_veg %}true{% else %}false{% endif %}"
+      >
+        <div
+          class="card shadow-sm h-100 menu-item-card border-0 rounded-4 overflow-hidden"
+          style="background: #fcf9f3"
+        >
+          <div class="position-relative">
+            <img
+              src="{{ item.image_url }}"
+              class="card-img-top"
+              alt="{{ item.food_name }}"
+              style="height: 230px; object-fit: cover; object-position: center;"
+              onerror="this.src='{% static 'images/default_food.jpg' %}'"
+            />
+            <div class="position-absolute top-0 start-0 m-3 d-flex gap-2">
+              {% if item.is_veg %}
+              <span
+                class="badge bg-success-subtle text-success border border-success px-3 py-1 rounded-pill shadow-sm fw-bold"
+              >
+                <i class="fa-solid fa-circle me-1 small"></i> Veg
+              </span>
+              {% else %}
+              <span
+                class="badge bg-danger-subtle text-danger border border-danger px-3 py-1 rounded-pill shadow-sm fw-bold"
+              >
+                <i class="fa-solid fa-circle me-1 small"></i> Non-Veg
+              </span>
+              {% endif %}
+
+              {% if item.available == False or item.available is False %}
+              <span class="badge bg-danger text-white border border-danger px-3 py-1 rounded-pill shadow-sm fw-bold">
+                <i class="fa-solid fa-ban me-1 small"></i> Out of Stock
+              </span>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="card-body d-flex flex-column p-4">
+            <div class="d-flex align-items-center mb-1 text-muted small">
+              <i class="fa-solid fa-store text-warning me-1"></i> {{ restaurant_name|default:"QuickBite Kitchen" }}
+            </div>
+
+            <h4 class="fw-bold mb-2 text-dark">{{ item.food_name }}</h4>
+            <p class="meta-line menu-item-desc text-secondary mb-3">
+              {{ item.description }}
+            </p>
+
+            <div
+              class="d-flex justify-content-between align-items-center mb-3 mt-auto"
+            >
+              <h5 style="color: var(--qb-rust)" class="mb-0 fw-bold">
+                ₹ {{ item.price }}
+              </h5>
+              {% if item.preparation_time %}
+              <span class="meta-line text-muted small"
+                >⏱ {{ item.preparation_time }} mins</span
+              >
+              {% endif %}
+            </div>
+
+            {% if item.available == False or item.available is False %}
+            <div class="cart-control disabled-control w-100">
+              <button class="btn btn-secondary w-100 text-uppercase fw-bold rounded-3 py-2 disabled" disabled style="background: #E8E2D5; border: 1px solid #D1C7B7; color: #8C8275 !important; cursor: not-allowed; font-size: 0.85rem; letter-spacing: 0.5px;">
+                Unavailable
+              </button>
+            </div>
+            {% else %}
+            <div
+              class="cart-control"
+              data-menu="{{ item.id }}"
+              data-restaurant="{{ item.restaurant_id }}"
+            >
+              {% if item.quantity == 0 %}
+              <button class="add-btn w-100">ADD</button>
+              {% else %}
+              <div class="qty-box w-100 justify-content-between">
+                <button class="minus-btn">-</button>
+                <span class="qty">{{ item.quantity }}</span>
+                <button class="plus-btn">+</button>
+              </div>
+              {% endif %}
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <div class="col-12 text-center py-5">
+        <div
+          class="card border-0 rounded-4 p-5 shadow-sm mx-auto"
+          style="
+            max-width: 500px;
+            background: #fcf9f3;
+            border: 1px solid #e7ddc9 !important;
+          "
+        >
+          <i class="fa-solid fa-utensils fs-1 text-warning mb-3 d-block"></i>
+          <h4
+            class="fw-bold text-dark mb-2"
+            style="font-family: &quot;Fraunces&quot;, serif"
+          >
+            Sorry, No Items Available
+          </h4>
+          <p class="text-secondary mb-0">
+            This restaurant does not have any active menu items right now.
+          </p>
+        </div>
+      </div>
+      {% endfor %}
+
+      <!-- Dynamic Filter No Items Message -->
+      <div id="noItemsFilterMsg" class="col-12 text-center py-5 d-none">
+        <div
+          class="card border-0 rounded-4 p-5 shadow-sm mx-auto"
+          style="
+            max-width: 500px;
+            background: #fcf9f3;
+            border: 1px solid #e7ddc9 !important;
+          "
+        >
+          <i class="fa-solid fa-utensils fs-1 text-warning mb-3 d-block"></i>
+          <h4
+            class="fw-bold text-dark mb-2"
+            style="font-family: &quot;Fraunces&quot;, serif"
+          >
+            Sorry, No Items Available
+          </h4>
+          <p class="text-secondary mb-0">
+            No food items match the selected filter for this kitchen right now.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="my-5" />
+
+  <div class="container pb-5">
+    <h2 class="mb-4 section-title">⭐ Customer Reviews</h2>
+
+    {% if reviews %}
+    <div class="row g-3">
+      {% for review in reviews %}
+      <div class="col-md-6">
+        <div
+          class="card shadow-sm border-0 rounded-4 p-3.5 h-100"
+          style="background: #fcf9f3; border: 1px solid #e7ddc9 !important"
+        >
+          <div class="card-body p-2">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <div class="d-flex align-items-center">
+                <div
+                  class="rounded-circle me-3 d-flex align-items-center justify-content-center shadow-sm"
+                  style="
+                    width: 42px;
+                    height: 42px;
+                    background-color: #fdf1d6;
+                    border: 1px solid #e7ddc9;
+                  "
+                >
+                  <i class="fa-solid fa-user text-warning fs-5"></i>
+                </div>
+                <div>
+                  <h6
+                    class="fw-bold mb-0 text-dark"
+                    style="font-family: &quot;Fraunces&quot;, serif"
+                  >
+                    {{ review.customer_name|default:"Verified Customer" }}
+                  </h6>
+                  <small class="text-secondary" style="font-size: 0.8rem">
+                    <i class="fa-solid fa-utensils text-warning me-1"></i> Item:
+                    <strong class="text-dark"
+                      >{{ review.food_name|default:"Food Order" }}</strong
+                    >
+                  </small>
+                </div>
+              </div>
+              <span
+                class="badge bg-dark text-warning rounded-pill px-3 py-1.5 fw-bold shadow-sm"
+              >
+                ⭐ {{ review.rating }}/5
+              </span>
+            </div>
+            <div class="mt-2 pt-2 border-top">
+              <p class="mb-0 text-dark fst-italic">"{{ review.review }}"</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    {% else %}
+    <div class="alert alert-info rounded-4 border-0 shadow-sm">
+      No reviews yet. Be the first to order and review!
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Replace Cart Confirmation Modal -->
+  <div class="modal fade" id="replaceCartModal" tabindex="-1" aria-labelledby="replaceCartModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content rounded-4 border-0 shadow-lg" style="background: #FCF9F3;">
+        <div class="modal-header border-0 pb-0 pt-4 px-4">
+          <h5 class="modal-title fw-bold text-dark d-flex align-items-center gap-2" id="replaceCartModalLabel" style="font-family: 'Fraunces', serif;">
+            <i class="fa-solid fa-triangle-exclamation text-warning"></i> Replace Cart Items?
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body px-4 py-3 text-secondary">
+          <p class="mb-0" id="replaceCartModalBody">
+            Your cart already contains dishes from another restaurant. Would you like to discard those and add this delicious dish from <strong>{{ restaurant_name|default:"this restaurant" }}</strong>?
+          </p>
+        </div>
+        <div class="modal-footer border-0 pt-0 pb-4 px-4 d-flex gap-2 justify-content-end">
+          <button type="button" class="btn btn-outline-secondary rounded-pill px-4 fw-bold" data-bs-dismiss="modal">
+            Cancel
+          </button>
+          <button type="button" class="btn rounded-pill px-4 fw-bold text-white shadow-sm" id="confirmReplaceCartBtn" style="background: #D2601A;">
+            <i class="fa-solid fa-arrows-rotate me-1"></i> Discard & Add
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Veg / Non-Veg Interactive Filter
+    document.querySelectorAll(".filter-btn").forEach((btn) => {
+      btn.addEventListener("click", function () {
+        document.querySelectorAll(".filter-btn").forEach((b) => {
+          b.classList.remove("active", "btn-dark", "btn-success", "btn-danger");
+          b.classList.add(
+            "btn-outline-dark",
+            "btn-outline-success",
+            "btn-outline-danger",
+          );
+        });
+
+        const filter = this.dataset.filter;
+        this.classList.add("active");
+
+        if (filter === "all") {
+          this.className = "btn btn-dark rounded-pill px-4 filter-btn active";
+        } else if (filter === "veg") {
+          this.className =
+            "btn btn-success rounded-pill px-4 filter-btn active";
+        } else if (filter === "non-veg") {
+          this.className = "btn btn-danger rounded-pill px-4 filter-btn active";
+        }
+
+        let visibleCount = 0;
+        document.querySelectorAll(".food-item-col").forEach((col) => {
+          const isVeg = col.dataset.veg === "true";
+          let show = false;
+          if (filter === "all") show = true;
+          else if (filter === "veg") show = isVeg;
+          else if (filter === "non-veg") show = !isVeg;
+
+          col.style.display = show ? "block" : "none";
+          if (show) visibleCount++;
+        });
+
+        const noMsg = document.getElementById("noItemsFilterMsg");
+        if (noMsg) {
+          if (visibleCount === 0) noMsg.classList.remove("d-none");
+          else noMsg.classList.add("d-none");
+        }
+      });
+    });
+
+    let pendingReplaceItem = null;
+    const replaceCartModalElem = document.getElementById("replaceCartModal");
+    let replaceCartModal = null;
+    if (replaceCartModalElem && typeof bootstrap !== "undefined") {
+      replaceCartModal = new bootstrap.Modal(replaceCartModalElem);
+    }
+
+    const confirmReplaceBtn = document.getElementById("confirmReplaceCartBtn");
+    if (confirmReplaceBtn) {
+      confirmReplaceBtn.addEventListener("click", function () {
+        if (pendingReplaceItem) {
+          if (replaceCartModal) replaceCartModal.hide();
+          updateCart(
+            pendingReplaceItem.control,
+            pendingReplaceItem.menuId,
+            pendingReplaceItem.restaurantId,
+            1,
+            true
+          );
+          pendingReplaceItem = null;
+        }
+      });
+    }
+
+    document.querySelectorAll(".cart-control").forEach((control) => {
+      attachEvents(control);
+    });
+
+    function attachEvents(control) {
+      const addBtn = control.querySelector(".add-btn");
+      const plusBtn = control.querySelector(".plus-btn");
+      const minusBtn = control.querySelector(".minus-btn");
+      const menuId = control.dataset.menu;
+      const restaurantId = control.dataset.restaurant;
+
+      if (addBtn)
+        addBtn.onclick = () => updateCart(control, menuId, restaurantId, 1);
+      if (plusBtn)
+        plusBtn.onclick = () => updateCart(control, menuId, restaurantId, 1);
+      if (minusBtn)
+        minusBtn.onclick = () => updateCart(control, menuId, restaurantId, -1);
+    }
+
+    function updateCart(control, menuId, restaurantId, change, replaceCart = false) {
+      const params = new URLSearchParams({
+        menu_id: menuId,
+        restaurant_id: restaurantId,
+        change: change,
+      });
+      if (replaceCart) {
+        params.append("replace_cart", "true");
+      }
+
+      fetch("{% url 'add_cart' %}", {
+        method: "POST",
+        headers: {
+          "X-CSRFToken": "{{ csrf_token }}",
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+        body: params,
+      })
+        .then((res) => {
+          if (res.status === 409) {
+            return res.json().then((data) => {
+              pendingReplaceItem = { control, menuId, restaurantId };
+              if (data.message && document.getElementById("replaceCartModalBody")) {
+                document.getElementById("replaceCartModalBody").innerText = data.message;
+              }
+              if (!replaceCartModal && replaceCartModalElem && typeof bootstrap !== "undefined") {
+                replaceCartModal = new bootstrap.Modal(replaceCartModalElem);
+              }
+              if (replaceCartModal) {
+                replaceCartModal.show();
+              } else if (confirm(data.message || "Replace cart with items from this restaurant?")) {
+                updateCart(control, menuId, restaurantId, 1, true);
+              }
+            });
+          }
+          return res.json().then((data) => {
+            if (data.login_required) {
+              window.location.href = data.login_url;
+              return;
+            }
+            if (data.success) {
+              updateUI(control, data.quantity);
+              if (typeof data.total_cart_count !== "undefined") {
+                setCartBadges(data.total_cart_count);
+              } else {
+                updateCartBadge(change);
+              }
+            } else if (data.message) {
+              alert(data.message);
+            }
+          });
+        })
+        .catch((err) => {
+          console.error("Cart update error:", err);
+        });
+    }
+
+    function updateUI(control, quantity) {
+      if (quantity <= 0) {
+        control.innerHTML = `<button class="add-btn w-100">ADD</button>`;
+      } else {
+        control.innerHTML = `
+        <div class="qty-box w-100 justify-content-between">
+          <button class="minus-btn">-</button>
+          <span class="qty">${quantity}</span>
+          <button class="plus-btn">+</button>
+        </div>`;
+      }
+      attachEvents(control);
+    }
+
+    function setCartBadges(count) {
+      const badges = [
+        document.getElementById("cart-badge"),
+        document.getElementById("cart-badge-mobile")
+      ];
+      badges.forEach((badge) => {
+        if (!badge) return;
+        if (count <= 0) {
+          badge.innerText = "0";
+          badge.classList.add("d-none");
+        } else {
+          badge.innerText = count;
+          badge.classList.remove("d-none");
+        }
+      });
+    }
+
+    function updateCartBadge(change) {
+      const badges = [
+        document.getElementById("cart-badge"),
+        document.getElementById("cart-badge-mobile")
+      ];
+      badges.forEach((badge) => {
+        if (!badge) return;
+        let count = parseInt(badge.innerText || "0");
+        count += change;
+        if (count <= 0) {
+          badge.innerText = "0";
+          badge.classList.add("d-none");
+        } else {
+          badge.innerText = count;
+          badge.classList.remove("d-none");
+        }
+      });
+    }
+  </script>
+
+  {% endblock %}
+</div>

@@ -1,0 +1,73 @@
+{% extends "adminpanel/base_admin.html" %} {% block content %}
+
+<div class="container-fluid px-4">
+  <div class="admin-eyebrow">Order Management</div>
+  <div class="admin-title">📦 Order Details</div>
+
+  <div class="row mt-4">
+    <div class="col-lg-7">
+      <div class="data-card row-gap">
+        <div class="data-card-head">
+          <h4>Order #{{ order.id }}</h4>
+          {% if order.status == "Pending" %}
+          <span class="badge-status badge-pending">{{ order.status }}</span>
+          {% elif order.status == "Preparing" %}
+          <span class="badge-status badge-preparing">{{ order.status }}</span>
+          {% elif order.status == "Out for Delivery" %}
+          <span class="badge-status badge-out_for_delivery"
+            >{{ order.status }}</span
+          >
+          {% elif order.status == "Delivered" %}
+          <span class="badge-status badge-delivered">{{ order.status }}</span>
+          {% elif order.status == "Cancelled" %}
+          <span class="badge-status badge-cancelled">{{ order.status }}</span>
+          {% else %}
+          <span class="badge-status badge-other">{{ order.status }}</span>
+          {% endif %}
+        </div>
+        <div class="data-card-body pt-3">
+          <p class="mb-1"><strong>User ID:</strong> {{ order.user_id }}</p>
+          <p class="mb-3">
+            <strong>Total:</strong>
+            <span class="text-success fw-bold">₹{{ order.total_amount }}</span>
+          </p>
+
+          <h6 class="mt-4 mb-2">Ordered Items</h6>
+          <ul class="list-group list-group-flush">
+            {% for item in order.items %}
+            <li class="list-group-item d-flex justify-content-between px-0">
+              <span>{{ item.food_name }} × {{ item.quantity }}</span>
+              <strong>₹{{ item.price }}</strong>
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="admin-form-card">
+        <div class="admin-form-head brand-red">
+          <h3>Update Status</h3>
+        </div>
+        <div class="admin-form-body">
+          <form method="POST">
+            {% csrf_token %}
+
+            <select name="status" class="form-select mb-3">
+              <option value="Pending" {% if order.status == "Pending" %}selected{% endif %}>Pending</option>
+              <option value="Preparing" {% if order.status == "Preparing" %}selected{% endif %}>Preparing</option>
+              <option value="Out for Delivery" {% if order.status == "Out for Delivery" %}selected{% endif %}>Out for Delivery</option>
+              <option value="Delivered" {% if order.status == "Delivered" %}selected{% endif %}>Delivered</option>
+              <option value="Cancelled" {% if order.status == "Cancelled" %}selected{% endif %}>Cancelled</option>
+            </select>
+
+            <button class="btn-admin-brand w-100">Update Status</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

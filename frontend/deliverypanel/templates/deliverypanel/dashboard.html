@@ -1,0 +1,478 @@
+{% extends "deliverypanel/base.html" %}
+
+{% block title %}Dashboard | QuickBite Delivery{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* Hero Centerpiece Online/Offline Control */
+  .toggle-hero-card {
+    background: var(--bg-cream-soft);
+    border: 2px solid var(--border-cream);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem 2rem;
+    box-shadow: var(--shadow-md);
+    transition: all 0.3s ease;
+  }
+
+  .toggle-hero-card.is-online {
+    border-color: var(--olive);
+    background: linear-gradient(135deg, #FCF9F3 0%, var(--olive-light) 100%);
+    box-shadow: 0 8px 24px rgba(107, 118, 84, 0.15);
+  }
+
+  /* Pulse Animation for Live Status */
+  .pulse-dot {
+    width: 12px;
+    height: 12px;
+    background-color: var(--olive);
+    border-radius: 50%;
+    display: inline-block;
+    box-shadow: 0 0 0 0 rgba(107, 118, 84, 0.7);
+    animation: pulse-green 2s infinite;
+  }
+
+  .pulse-dot-offline {
+    width: 12px;
+    height: 12px;
+    background-color: var(--text-ink-soft);
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  @keyframes pulse-green {
+    0% {
+      transform: scale(0.95);
+      box-shadow: 0 0 0 0 rgba(107, 118, 84, 0.7);
+    }
+    70% {
+      transform: scale(1);
+      box-shadow: 0 0 0 10px rgba(107, 118, 84, 0);
+    }
+    100% {
+      transform: scale(0.95);
+      box-shadow: 0 0 0 0 rgba(107, 118, 84, 0);
+    }
+  }
+
+  /* Tactile Toggle Switch */
+  .centerpiece-switch {
+    position: relative;
+    display: inline-block;
+    width: 72px;
+    height: 38px;
+  }
+
+  .centerpiece-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .switch-slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-color: #D9CEBE;
+    transition: .35s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 38px;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+  }
+
+  .switch-slider:before {
+    position: absolute;
+    content: "";
+    height: 30px;
+    width: 30px;
+    left: 4px;
+    bottom: 4px;
+    background-color: white;
+    transition: .35s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 50%;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  }
+
+  input:checked + .switch-slider {
+    background-color: var(--olive);
+  }
+
+  input:checked + .switch-slider:before {
+    transform: translateX(34px);
+  }
+
+  /* Hero Stat Cards */
+  .hero-stat-card {
+    background: var(--bg-cream-soft);
+    border: 1px solid var(--border-cream);
+    border-radius: var(--radius-lg);
+    padding: 1.75rem;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+    transition: all 0.3s ease;
+  }
+
+  .hero-stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .hero-stat-card.earnings-card {
+    background: linear-gradient(135deg, #FCF9F3 0%, var(--rust-light) 100%);
+    border-color: #EBD3C4;
+  }
+
+  .hero-stat-card.deliveries-card {
+    background: linear-gradient(135deg, #FCF9F3 0%, var(--olive-light) 100%);
+    border-color: #D4E0CD;
+  }
+
+  .stat-icon-circle {
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+  }
+
+  .stat-icon-rust {
+    background: var(--rust);
+    color: #FFF;
+    box-shadow: 0 6px 14px rgba(210, 96, 26, 0.3);
+  }
+
+  .stat-icon-olive {
+    background: var(--olive);
+    color: #FFF;
+    box-shadow: 0 6px 14px rgba(107, 118, 84, 0.3);
+  }
+
+  .stat-icon-mustard {
+    background: var(--mustard);
+    color: #FFF;
+    box-shadow: 0 6px 14px rgba(192, 138, 46, 0.3);
+  }
+
+  .stat-icon-ink {
+    background: var(--text-ink);
+    color: #FFF;
+    box-shadow: 0 6px 14px rgba(42, 35, 29, 0.3);
+  }
+
+  .hero-stat-number {
+    font-family: var(--font-serif);
+    font-size: 2.75rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--text-ink);
+    margin: 0.75rem 0 0.5rem 0;
+  }
+
+  /* Progress / Streak Bar */
+  .goal-progress {
+    height: 8px;
+    background-color: rgba(107, 118, 84, 0.2);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .goal-progress-fill {
+    height: 100%;
+    background-color: var(--olive);
+    border-radius: 10px;
+    transition: width 0.6s ease;
+  }
+
+  /* Secondary Cards */
+  .secondary-card {
+    background: var(--bg-cream-soft);
+    border: 1px solid var(--border-cream);
+    border-radius: var(--radius-md);
+    padding: 1.25rem 1.5rem;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.25s ease;
+  }
+
+  .secondary-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+  }
+
+  .star-gold {
+    color: var(--mustard);
+  }
+  .star-muted {
+    color: var(--border-cream);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+{% with p=dashboard.partner %}
+
+<!-- Header & Centerpiece Online/Offline Switch -->
+<div class="row align-items-center g-4 mb-4">
+  <div class="col-lg-6">
+    <h1 class="fw-bold mb-1" style="font-size: 2.25rem;">
+      Good day, {{ partner_name|default:"Partner" }} 👋
+    </h1>
+    <p class="text-secondary mb-0" style="font-size: 1.05rem;">
+      Manage your live availability and track today's earnings performance.
+    </p>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="toggle-hero-card {% if p.is_online %}is-online{% endif %}">
+      <div class="d-flex align-items-center justify-content-between gap-3">
+        <div class="d-flex align-items-center gap-3">
+          <label class="centerpiece-switch m-0" for="onlineToggle">
+            <input
+              type="checkbox"
+              id="onlineToggle"
+              {% if p.is_online %}checked{% endif %}
+            />
+            <span class="switch-slider"></span>
+          </label>
+
+          <div>
+            <div class="d-flex align-items-center gap-2">
+              <span class="{% if p.is_online %}pulse-dot{% else %}pulse-dot-offline{% endif %}"></span>
+              <span class="fw-bold fs-5" style="letter-spacing: -0.3px;">
+                {% if p.is_online %}
+                  <span style="color: var(--olive);">YOU ARE ONLINE</span>
+                {% else %}
+                  <span class="text-secondary">YOU ARE OFFLINE</span>
+                {% endif %}
+              </span>
+            </div>
+            <div class="small text-secondary mt-1">
+              {% if p.is_online %}
+                ✨ Live & earning — Ready to receive incoming orders!
+              {% else %}
+                Flip switch to go online and receive food orders nearby.
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <div class="d-none d-md-block text-end">
+          <span class="badge {% if p.is_online %}bg-success-subtle text-success border-success-subtle{% else %}bg-secondary-subtle text-secondary border-secondary-subtle{% endif %} border px-3 py-2 rounded-pill fw-bold">
+            {% if p.is_online %}Active Mode{% else %}Resting{% endif %}
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Active Order Callout Banner (If partner has ongoing order) -->
+{% if dashboard.active_order %}
+<div class="card border-0 rounded-4 mb-4 p-4 text-white shadow-md" style="background: linear-gradient(135deg, #D2601A 0%, #B34F13 100%);">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+      <span class="badge bg-white text-dark fw-bold px-3 py-1 rounded-pill mb-2">
+        🛵 ACTIVE DELIVERY IN PROGRESS
+      </span>
+      <h3 class="font-serif fw-bold text-white mb-1">
+        Order #{{ dashboard.active_order.order_id|default:dashboard.active_order.id|slice:":8" }}
+      </h3>
+
+      <p class="mb-0 text-white-50">
+        Status: <strong class="text-white">{{ dashboard.active_order.status }}</strong> • Tap button to view order & customer details.
+      </p>
+    </div>
+    <a href="{% url 'active_orders' %}" class="btn btn-light rounded-pill px-4 py-2 fw-bold text-dark shadow-sm">
+      Open Order Details <i class="fa-solid fa-arrow-right me-1"></i>
+    </a>
+  </div>
+</div>
+{% endif %}
+
+<!-- Primary Hero Stat Cards (Today's Earnings & Deliveries) -->
+<div class="row g-4 mb-4">
+  <!-- Today's Earnings -->
+  <div class="col-md-6">
+    <div class="hero-stat-card earnings-card h-100">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <span class="text-uppercase fw-bold small tracking-wider" style="color: var(--rust);">Today's Earnings</span>
+          <div class="hero-stat-number">
+            ₹{{ dashboard.today_earnings|default:0 }}
+          </div>
+        </div>
+        <div class="stat-icon-circle stat-icon-rust">
+          <i class="fa-solid fa-indian-rupee-sign"></i>
+        </div>
+      </div>
+
+      <div class="pt-3 border-top d-flex justify-content-between align-items-center text-secondary small">
+        <span><i class="fa-solid fa-bolt me-1 text-warning"></i> Instant payout tracking</span>
+        <a href="{% url 'delivery_earnings' %}" class="fw-bold text-decoration-none" style="color: var(--rust);">
+          View Earnings History →
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Today's Deliveries -->
+  <div class="col-md-6">
+    <div class="hero-stat-card deliveries-card h-100">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <span class="text-uppercase fw-bold small tracking-wider" style="color: var(--olive);">Today's Completed Deliveries</span>
+          <div class="hero-stat-number">
+            {{ dashboard.today_deliveries|default:0 }}
+          </div>
+        </div>
+        <div class="stat-icon-circle stat-icon-olive">
+          <i class="fa-solid fa-motorcycle"></i>
+        </div>
+      </div>
+
+      <!-- Gamification / Daily Goal Streak -->
+      <div class="pt-2">
+        <div class="d-flex justify-content-between align-items-center small mb-1">
+          <span class="fw-bold text-secondary">Daily Goal: 5 Deliveries</span>
+          <span class="fw-bold" style="color: var(--olive);">
+            {% if dashboard.today_deliveries >= 5 %}
+              100% Goal Met! 🎉
+            {% else %}
+              {{ dashboard.today_deliveries }}/5 Done
+            {% endif %}
+          </span>
+        </div>
+
+        <div class="goal-progress mb-2">
+          <div class="goal-progress-fill" style="width: {% if dashboard.today_deliveries >= 5 %}100%{% elif dashboard.today_deliveries == 4 %}80%{% elif dashboard.today_deliveries == 3 %}60%{% elif dashboard.today_deliveries == 2 %}40%{% elif dashboard.today_deliveries == 1 %}20%{% else %}5%{% endif %};"></div>
+        </div>
+
+        <div class="small text-secondary">
+          {% if dashboard.today_deliveries >= 5 %}
+            🔥 Amazing job! You've achieved your daily target today.
+          {% else %}
+            💪 Keep going! Deliver <strong>{{ 5|default:5 }}</strong> total orders to claim today's bonus.
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Secondary Metrics Grid -->
+<div class="row g-3 mb-4">
+  <!-- Pending Pickups -->
+  <div class="col-md-4">
+    <div class="secondary-card h-100">
+      <div class="d-flex align-items-center gap-3">
+        <div class="stat-icon-circle stat-icon-mustard">
+          <i class="fa-solid fa-box-open"></i>
+        </div>
+        <div>
+          <div class="text-uppercase fw-bold small text-secondary">Pending Pickups</div>
+          <div class="fs-3 fw-bold" style="font-family: var(--font-serif); color: var(--text-ink);">
+            {{ dashboard.pending_pickups|default:0 }}
+          </div>
+          <div class="small text-secondary">Accepted orders waiting for pickup</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Partner Rating -->
+  <div class="col-md-4">
+    <div class="secondary-card h-100">
+      <div class="d-flex align-items-center gap-3">
+        <div class="stat-icon-circle" style="background: var(--mustard-light); color: var(--mustard);">
+          <i class="fa-solid fa-star"></i>
+        </div>
+        <div>
+          <div class="text-uppercase fw-bold small text-secondary">Partner Rating</div>
+          <div class="d-flex align-items-center gap-2">
+            <div class="fs-3 fw-bold" style="font-family: var(--font-serif); color: var(--text-ink);">
+              {% if p.rating > 0 %}{{ p.rating }}{% else %}5.0{% endif %}
+            </div>
+            <div class="small">
+              <i class="fa-solid fa-star star-gold"></i>
+              <i class="fa-solid fa-star star-gold"></i>
+              <i class="fa-solid fa-star star-gold"></i>
+              <i class="fa-solid fa-star star-gold"></i>
+              <i class="fa-solid fa-star star-gold"></i>
+            </div>
+          </div>
+          <div class="small text-secondary">
+            {% if p.rating > 0 %}Customer satisfaction score{% else %}New Partner (Default Rating){% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Vehicle Specs -->
+  <div class="col-md-4">
+    <div class="secondary-card h-100">
+      <div class="d-flex align-items-center gap-3">
+        <div class="stat-icon-circle stat-icon-ink">
+          <i class="fa-solid fa-truck-fast"></i>
+        </div>
+        <div>
+          <div class="text-uppercase fw-bold small text-secondary">Registered Vehicle</div>
+          <div class="fs-3 fw-bold text-capitalize" style="font-family: var(--font-serif); color: var(--text-ink);">
+            {{ p.vehicle_type|default:"Bike" }}
+          </div>
+          <div class="small text-secondary">Verified partner transport</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Encouraging Quick Action Footer -->
+<div class="qb-card p-4 rounded-4 bg-white border-0 shadow-sm d-flex flex-wrap justify-content-between align-items-center gap-3">
+  <div class="d-flex align-items-center gap-3">
+    <div style="font-size: 2.5rem;">📦</div>
+    <div>
+      <h4 class="fw-bold mb-1" style="font-size: 1.25rem;">Looking for new deliveries?</h4>
+      <p class="text-secondary mb-0 small">Check the available orders tab to accept new deliveries near you.</p>
+    </div>
+  </div>
+
+  <a href="{% url 'available_orders' %}" class="btn-rust text-decoration-none">
+    View Available Orders <i class="fa-solid fa-arrow-right ms-2"></i>
+  </a>
+</div>
+
+{% endwith %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const toggle = document.getElementById("onlineToggle");
+  if (!toggle) return;
+
+  toggle.addEventListener("change", async function () {
+    const previous = !this.checked;
+    try {
+      const res = await fetch("{% url 'delivery_toggle_status' %}", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRFToken": "{{ csrf_token }}",
+        },
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        location.reload();
+      } else {
+        this.checked = previous;
+        alert(data.message || data.detail || "Could not update status");
+      }
+    } catch (e) {
+      this.checked = previous;
+      alert("Network error updating online status");
+    }
+  });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,322 @@
+{% extends "adminpanel/base_admin.html" %} {% block content %}
+
+<div class="container-fluid px-4">
+  <div class="admin-eyebrow">Kitchen Control · Live Command Feed</div>
+  <div class="admin-title">Smart Food Admin</div>
+  <div class="admin-sub">
+    Everything moving through the platform right now, in real-time.
+  </div>
+
+  <div class="stat-row">
+    <div class="stat-card" style="--accent: var(--qb-rust);">
+      <div class="stat-header-flex">
+        <div class="stat-icon stat-icon-rust">👥</div>
+        <span class="stat-trend stat-trend-amber">Active Users</span>
+      </div>
+      <div class="stat-value">{{ dashboard.total_users }}</div>
+      <div class="stat-label">Total Users</div>
+    </div>
+
+    <div class="stat-card" style="--accent: var(--qb-mustard);">
+      <div class="stat-header-flex">
+        <div class="stat-icon stat-icon-mustard">🏪</div>
+        <span class="stat-trend stat-trend-amber">Approved Partners</span>
+      </div>
+      <div class="stat-value">{{ dashboard.total_restaurants }}</div>
+      <div class="stat-label">Restaurants</div>
+    </div>
+
+    <div class="stat-card" style="--accent: var(--qb-olive);">
+      <div class="stat-header-flex">
+        <div class="stat-icon stat-icon-olive">🍔</div>
+        <span class="stat-trend stat-trend-green">Active Items</span>
+      </div>
+      <div class="stat-value">{{ dashboard.total_menu_items }}</div>
+      <div class="stat-label">Menu Items</div>
+    </div>
+
+    <div class="stat-card" style="--accent: var(--qb-rust-dark);">
+      <div class="stat-header-flex">
+        <div class="stat-icon stat-icon-ink">📦</div>
+        <span class="stat-trend stat-trend-green">Live Pipeline</span>
+      </div>
+      <div class="stat-value stat-value-lg">{{ dashboard.total_orders }}</div>
+      <div class="stat-label">Total Orders</div>
+    </div>
+  </div>
+
+  <div class="revenue-banner">
+    <div>
+      <div class="label">Total Revenue Collected</div>
+      <div class="sublabel mt-1">Platform gross revenue from customer transactions</div>
+    </div>
+    <div class="text-end">
+      <div class="amount">₹{{ dashboard.total_revenue }}</div>
+      <span class="stat-trend stat-trend-green mt-1">📈 +12.4% vs last period · Live System Total</span>
+    </div>
+  </div>
+
+  <div class="status-row">
+    <div class="stat-card" style="--accent: var(--qb-mustard);">
+      <div class="stat-header-flex">
+        <div class="stat-icon stat-icon-mustard">⏳</div>
+        <span class="badge-status badge-pending">Action Needed</span>
+      </div>
+      <div class="stat-value">{{ dashboard.pending_orders }}</div>
+      <div class="stat-label">Pending Orders</div>
+    </div>
+
+    <div class="stat-card" style="--accent: var(--qb-rust);">
+      <div class="stat-header-flex">
+        <div class="stat-icon stat-icon-rust">🔥</div>
+        <span class="badge-status badge-preparing">In Kitchen</span>
+      </div>
+      <div class="stat-value">{{ dashboard.preparing_orders }}</div>
+      <div class="stat-label">Preparing Orders</div>
+    </div>
+
+    <div class="stat-card" style="--accent: var(--qb-olive);">
+      <div class="stat-header-flex">
+        <div class="stat-icon stat-icon-olive">✅</div>
+        <span class="badge-status badge-delivered">Completed</span>
+      </div>
+      <div class="stat-value">{{ dashboard.delivered_orders }}</div>
+      <div class="stat-label">Delivered Orders</div>
+    </div>
+  </div>
+
+  <div class="two-col row-gap">
+    <div class="panel">
+      <h3>🏆 Top Performing Restaurants</h3>
+      <table class="table table-borderless mb-0">
+        <thead>
+          <tr>
+            <th>Restaurant Name</th>
+            <th>Total Orders</th>
+            <th>Gross Revenue</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for restaurant in top_restaurants %}
+          <tr>
+            <td class="fw-bold">{{ restaurant.restaurant_name }}</td>
+            <td><span class="badge bg-light text-dark border fw-bold">{{ restaurant.orders }}</span></td>
+            <td class="fw-bold text-success">₹{{ restaurant.revenue }}</td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="3" class="text-center text-muted">No data available</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="panel">
+      <h3>🍔 Top Selling Food Items</h3>
+      <table class="table table-borderless mb-0">
+        <thead>
+          <tr>
+            <th>Food Item</th>
+            <th>Units Sold</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for food in top_foods %}
+          <tr>
+            <td class="fw-bold">{{ food.food_name }}</td>
+            <td><span class="badge bg-light text-dark border fw-bold">{{ food.sold }} units</span></td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="2" class="text-center text-muted">No data available</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="data-card row-gap">
+    <div class="data-card-head">
+      <h4>📦 Latest Orders Command Feed</h4>
+      <span class="badge bg-warning text-dark rounded-pill px-3 py-1 fw-bold">Live Stream</span>
+    </div>
+    <div class="data-card-body">
+      <table>
+        <thead>
+          <tr>
+            <th>User ID</th>
+            <th>Total Amount</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for order in latest_orders %}
+          <tr>
+            <td class="font-monospace text-muted">{{ order.user_id }}</td>
+            <td class="fw-bold">₹{{ order.total_amount }}</td>
+            <td>
+              {% if order.status == "Delivered" %}
+              <span class="badge-status badge-delivered">{{ order.status }}</span>
+              {% elif order.status == "Preparing" %}
+              <span class="badge-status badge-preparing">{{ order.status }}</span>
+              {% elif order.status == "Pending" %}
+              <span class="badge-status badge-pending">{{ order.status }}</span>
+              {% else %}
+              <span class="badge-status badge-other">{{ order.status }}</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="two-col row-gap">
+    <div class="data-card">
+      <div class="data-card-head">
+        <h4>👤 Recent Registered Users</h4>
+      </div>
+      <div class="data-card-body">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Joined</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for user in recent_users %}
+            <tr>
+              <td class="fw-bold">{{ user.full_name }}</td>
+              <td class="text-secondary">{{ user.email }}</td>
+              <td class="small text-muted">{{ user.created_at }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="3" class="text-center py-4 text-muted">No Users Found</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="data-card">
+      <div class="data-card-head">
+        <h4>🕒 Recent Account Activity</h4>
+      </div>
+      <div class="data-card-body">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Last Login</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for user in recent_logins %}
+            <tr>
+              <td class="fw-bold">{{ user.full_name }}</td>
+              <td class="text-secondary">{{ user.email }}</td>
+              <td class="small text-muted">{{ user.last_login }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="3" class="text-center py-4 text-muted">No Recent Logins</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-6 mb-4">
+      <div class="chart-card">
+        <h4>📈 Monthly Gross Revenue Trend</h4>
+        <canvas id="revenueChart" height="130"></canvas>
+      </div>
+    </div>
+    <div class="col-md-6 mb-4">
+      <div class="chart-card">
+        <h4>📦 Monthly Order Volume</h4>
+        <canvas id="ordersChart" height="130"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const CHART_INK = "#2A231D";
+  const CHART_MUTED = "#6B6255";
+  const CHART_GRID = "#E7DDC9";
+  const BRAND_RUST = "#D2601A";
+  const BRAND_RUST_DARK = "#B34F13";
+  const BRAND_OLIVE = "#6B7654";
+
+  const revenue = {{ monthly_revenue|safe }};
+
+  new Chart(document.getElementById("revenueChart"), {
+      type: "line",
+      data: {
+          labels: revenue.map(x => x.month),
+          datasets: [{
+              label: "Revenue (₹)",
+              data: revenue.map(x => x.revenue),
+              borderColor: BRAND_RUST,
+              backgroundColor: "rgba(210, 96, 26, 0.08)",
+              pointBackgroundColor: BRAND_RUST_DARK,
+              pointBorderColor: "#fff",
+              pointBorderWidth: 2,
+              pointRadius: 5,
+              borderWidth: 3,
+              fill: true,
+              tension: 0.35
+          }]
+      },
+      options: {
+          responsive: true,
+          plugins: {
+              legend: { labels: { color: CHART_INK, font: { family: "Poppins", weight: 600 } } }
+          },
+          scales: {
+              x: { ticks: { color: CHART_MUTED }, grid: { color: CHART_GRID } },
+              y: { ticks: { color: CHART_MUTED }, grid: { color: CHART_GRID } }
+          }
+      }
+  });
+
+  const orders = {{ monthly_orders|safe }};
+
+  new Chart(document.getElementById("ordersChart"), {
+      type: "bar",
+      data: {
+          labels: orders.map(x => x.month),
+          datasets: [{
+              label: "Orders Count",
+              data: orders.map(x => x.orders),
+              backgroundColor: BRAND_OLIVE,
+              borderRadius: 8,
+              borderWidth: 0
+          }]
+      },
+      options: {
+          responsive: true,
+          plugins: {
+              legend: { labels: { color: CHART_INK, font: { family: "Poppins", weight: 600 } } }
+          },
+          scales: {
+              x: { ticks: { color: CHART_MUTED }, grid: { color: "transparent" } },
+              y: { ticks: { color: CHART_MUTED }, grid: { color: CHART_GRID } }
+          }
+      }
+  });
+</script>
+
+{% endblock %}

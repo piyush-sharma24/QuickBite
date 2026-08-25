@@ -1,0 +1,54 @@
+{% extends "home/auth_base.html" %} {% load static %} {% block content %}
+
+<div class="auth-container">
+  <div class="left-side">
+    <h1>🍔 QuickBite</h1>
+    <p>Join Us<br />Order Better</p>
+  </div>
+
+  <div class="right-side">
+    <h2>Create Account ✨</h2>
+    <p>Sign up to start ordering your favourite food.</p>
+
+    {% if error %}
+    <div class="alert alert-danger">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST">
+      {% csrf_token %}
+
+      <div class="mb-3">
+        <label class="form-label">Full Name</label>
+        <input type="text" name="full_name" class="form-control" placeholder="Enter your name" required />
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Email</label>
+        <input type="email" name="email" class="form-control" placeholder="Enter your email" required />
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Phone</label>
+        <input type="text" name="phone" class="form-control" placeholder="Enter your phone number" required />
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Password</label>
+        <input type="password" name="password" class="form-control" placeholder="Create a password" required />
+      </div>
+
+      <div class="mb-4">
+        <label class="form-label">Confirm Password</label>
+        <input type="password" name="confirm_password" class="form-control" placeholder="Confirm your password" required />
+      </div>
+
+      <button class="btn-auth">Create Account</button>
+    </form>
+
+    <div class="auth-links">
+      Already have an account? <a href="{% url 'login' %}">Login</a>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

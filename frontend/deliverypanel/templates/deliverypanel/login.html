@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Delivery Partner Login | QuickBite</title>
+
+  <!-- Google Fonts: Fraunces & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..800;1,9..144,400..800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" />
+
+  <style>
+    body {
+      background-color: #F7F1E6;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: #2A231D;
+      min-height: 100vh;
+    }
+    .brand-title {
+      font-family: 'Fraunces', serif;
+      font-weight: 700;
+      color: #2A231D;
+    }
+    .btn-rust {
+      background-color: #D2601A;
+      color: #FFF;
+      border: none;
+      border-radius: 30px;
+      font-weight: 700;
+      padding: 0.85rem 1.5rem;
+      transition: all 0.25s ease;
+      box-shadow: 0 4px 14px rgba(210, 96, 26, 0.25);
+    }
+    .btn-rust:hover {
+      background-color: #B34F13;
+      color: #FFF;
+    }
+  </style>
+</head>
+<body class="d-flex align-items-center justify-content-center p-3">
+  <div class="container" style="max-width: 440px;">
+    <div class="card border-0 shadow-lg rounded-4 overflow-hidden" style="background: #FCF9F3; border: 1px solid #E7DDC9 !important;">
+      <div class="card-body p-4 p-md-5">
+        <div class="text-center mb-4">
+          <div class="d-inline-flex align-items-center justify-content-center bg-warning-subtle rounded-circle mb-2" style="width: 60px; height: 60px; color: #D2601A;">
+            <i class="fa-solid fa-motorcycle fs-2"></i>
+          </div>
+          <h2 class="brand-title mb-1">QuickBite Delivery</h2>
+          <p class="text-secondary small">Partner Portal Login</p>
+        </div>
+
+        {% if messages %}
+          {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show small">
+              {{ message }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+          {% endfor %}
+        {% endif %}
+
+        <form method="POST">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label fw-bold text-secondary small text-uppercase">Email Address</label>
+            <input type="email" name="email" class="form-control form-control-lg rounded-3" required placeholder="driver@quickbite.com" style="border: 1px solid #E7DDC9;" />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-bold text-secondary small text-uppercase">Password</label>
+            <input type="password" name="password" class="form-control form-control-lg rounded-3" required placeholder="••••••••" style="border: 1px solid #E7DDC9;" />
+          </div>
+
+          <button class="btn-rust w-100 mt-2">Log In to Partner Portal</button>
+        </form>
+
+        <div class="text-center mt-4 pt-3 border-top">
+          <p class="mb-1 small">
+            <a href="{% url 'delivery_forgot_password' %}" class="text-decoration-none fw-semibold" style="color: #D2601A;">Forgot Password?</a>
+          </p>
+          <p class="mb-0 small text-secondary">
+            Don't have a partner account? <a href="{% url 'delivery_register' %}" class="fw-bold text-dark text-decoration-none">Register Here</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

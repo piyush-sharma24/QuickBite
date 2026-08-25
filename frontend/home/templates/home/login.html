@@ -1,0 +1,43 @@
+{% extends "home/auth_base.html" %} {% load static %} {% block content %}
+
+<div class="auth-container">
+  <div class="left-side">
+    <h1>🍔 QuickBite</h1>
+    <p>Good Food<br />Delivered Fast</p>
+  </div>
+
+  <div class="right-side">
+    <h2>Welcome Back 👋</h2>
+    <p>Login to continue ordering your favourite food.</p>
+
+    {% if error %}
+    <div class="alert alert-danger">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST">
+      {% csrf_token %}
+
+      <div class="mb-3">
+        <label class="form-label">Email</label>
+        <input type="email" name="email" class="form-control" placeholder="Enter your email" required />
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Password</label>
+        <input type="password" name="password" class="form-control" placeholder="Enter your password" required />
+      </div>
+
+      <button class="btn-auth">Login</button>
+    </form>
+
+    <div class="auth-links">
+      <a href="{% url 'forgot_password' %}">Forgot Password?</a>
+    </div>
+
+    <div class="auth-links">
+      Don't have an account? <a href="{% url 'register' %}">Create Account</a>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

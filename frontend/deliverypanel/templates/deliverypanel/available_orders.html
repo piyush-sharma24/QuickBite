@@ -1,0 +1,67 @@
+{% extends "deliverypanel/base.html" %}
+{% load static %}
+
+{% block title %}Available Orders | QuickBite Delivery{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="fw-bold mb-1" style="font-size: 2.25rem;">Available Orders</h1>
+    <p class="text-secondary mb-0">Browse and accept food delivery requests in your area.</p>
+  </div>
+  <button onclick="location.reload()" class="btn btn-outline-dark rounded-pill px-4 py-2 fw-semibold">
+    <i class="fa-solid fa-arrows-rotate me-2"></i> Refresh List
+  </button>
+</div>
+
+<div class="row g-4">
+  {% for order in orders %}
+  <div class="col-lg-4 col-md-6">
+    <div class="qb-card qb-card-hover p-4 h-100 d-flex flex-column justify-content-between">
+      <div>
+        <div class="d-flex justify-content-between align-items-start mb-3">
+          <span class="badge bg-warning-subtle text-warning border border-warning-subtle rounded-pill px-3 py-1 fw-bold">
+            READY FOR PICKUP
+          </span>
+          <span class="fw-bold text-success fs-5" style="font-family: var(--font-serif);">
+            ₹{% if order.total_amount %}{{ order.total_amount }}{% elif order.total_price %}{{ order.total_price }}{% else %}{{ order.price }}{% endif %}
+          </span>
+        </div>
+
+        <h4 class="fw-bold mb-2" style="font-size: 1.25rem;">
+          {% if order.restaurant_name %}{{ order.restaurant_name }}{% else %}Restaurant{% endif %}
+        </h4>
+
+        <div class="small text-secondary mb-1">
+          <i class="fa-solid fa-user me-1 text-muted"></i> Customer: <strong>{{ order.customer_name }}</strong>
+        </div>
+        <div class="small text-secondary mb-3">
+          <i class="fa-solid fa-location-dot me-1 text-muted"></i> {{ order.delivery_address }}
+        </div>
+      </div>
+
+      <form method="POST" action="{% url 'accept_order' order.id|default:order.order_id %}">
+        {% csrf_token %}
+        <button type="submit" class="btn-rust w-100 py-3">
+          Accept & Start Delivery <i class="fa-solid fa-arrow-right ms-2"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12">
+    <div class="qb-card p-5 text-center my-4">
+      <div style="font-size: 4rem;" class="mb-3">🛵</div>
+      <h3 class="fw-bold mb-2">No Available Orders Right Now</h3>
+      <p class="text-secondary max-w-md mx-auto mb-4" style="max-width: 460px;">
+        New order requests from nearby restaurants will appear here automatically. Stay online and check back in a moment!
+      </p>
+      <button onclick="location.reload()" class="btn-rust">
+        <i class="fa-solid fa-arrows-rotate me-2"></i> Check Again
+      </button>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+{% endblock %}

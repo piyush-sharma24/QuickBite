@@ -1,0 +1,244 @@
+{% extends "base.html" %} {% load static %} {% block content %}
+
+<div class="container py-5" style="margin-top: 60px;">
+  <div class="search-banner">
+    <h1>🔍 Search Results</h1>
+    {% if query %}
+    <p>Showing results for <span>"{{ query }}"</span></p>
+    {% endif %}
+    <h5>{{ total_results }} Results Found</h5>
+  </div>
+
+  {% if restaurants or menu_items %}
+
+  {% if restaurants %}
+  <div class="section-header mt-5">
+    <h3>🏪 Restaurants</h3>
+  </div>
+
+  <style>
+    .grayscale-img { filter: grayscale(100%) opacity(0.7); }
+    .is-closed-card { opacity: 0.88; border: 1px solid #E2D8C7 !important; }
+  </style>
+
+  <div class="row">
+    {% for restaurant in restaurants %}
+    <div class="col-md-4 mb-4">
+      <div class="card shadow-sm h-100 restaurant-card {% if not restaurant.is_open %}is-closed-card{% endif %}">
+        <img src="{{ restaurant.image_url }}" class="card-img-top {% if not restaurant.is_open %}grayscale-img{% endif %}" style="height:220px; object-fit:cover;" />
+        <div class="card-body">
+          <h4 class="restaurant-name">{{ restaurant.name }}</h4>
+          <div class="restaurant-rating">⭐ {{ restaurant.rating }} <span>• {{ restaurant.cuisine }}</span></div>
+          <p class="restaurant-address">📍 {{ restaurant.address }}</p>
+          <p class="restaurant-time">⏱ {{ restaurant.opening_time|default:"09:00 AM" }}</p>
+          {% if restaurant.is_open %}
+          <a href="{% url 'restaurant_menu' restaurant.id %}" class="btn restaurant-btn">View Menu →</a>
+          {% else %}
+          <button type="button" class="btn btn-secondary w-100 rounded-pill mt-2 border-0 fw-bold" onclick="openClosedRestaurantModal('{{ restaurant.name|escapejs }}');">
+            🔒 Currently Closed
+          </button>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% endif %}
+
+  {% if menu_items %}
+  <div class="section-header mt-5 d-flex justify-content-between align-items-center flex-wrap">
+    <h3>🍔 Food Items</h3>
+    <div class="d-flex gap-2 my-2">
+      <button type="button" class="btn btn-sm btn-dark rounded-pill px-3 search-filter-btn active" data-filter="all">All</button>
+      <button type="button" class="btn btn-sm btn-outline-success rounded-pill px-3 search-filter-btn" data-filter="veg">🟢 Veg</button>
+      <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3 search-filter-btn" data-filter="non-veg">🔴 Non-Veg</button>
+    </div>
+  </div>
+
+  <div class="row">
+    {% for item in menu_items %}
+    <div class="col-md-4 mb-4 search-food-col" data-veg="{% if item.is_veg %}true{% else %}false{% endif %}">
+      <div class="card shadow-sm h-100 menu-item-card border-0 rounded-4 overflow-hidden" style="background: #FCF9F3;">
+        <div class="position-relative">
+          <img src="{{ item.image_url }}" class="card-img-top" alt="{{ item.food_name }}" style="height: 230px; object-fit: cover; object-position: center;" onerror="this.src='{% static 'images/default_food.jpg' %}'" />
+          <div class="position-absolute top-0 start-0 m-3 d-flex gap-2">
+            {% if item.is_veg %}
+            <span class="badge bg-success-subtle text-success border border-success px-3 py-1 rounded-pill shadow-sm fw-bold">
+              <i class="fa-solid fa-circle me-1 small"></i> Veg
+            </span>
+            {% else %}
+            <span class="badge bg-danger-subtle text-danger border border-danger px-3 py-1 rounded-pill shadow-sm fw-bold">
+              <i class="fa-solid fa-circle me-1 small"></i> Non-Veg
+            </span>
+            {% endif %}
+
+            {% if item.available == False or item.available is False %}
+            <span class="badge bg-danger text-white border border-danger px-3 py-1 rounded-pill shadow-sm fw-bold">
+              <i class="fa-solid fa-ban me-1 small"></i> Out of Stock
+            </span>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="card-body d-flex flex-column p-4">
+          <div class="d-flex align-items-center mb-1 text-muted small">
+            <i class="fa-solid fa-store text-warning me-1"></i> {{ item.restaurant_name|default:"QuickBite Kitchen" }}
+          </div>
+
+          <h4 class="food-title fw-bold text-dark mb-1">{{ item.food_name }}</h4>
+          <p class="meta-line menu-item-desc text-secondary mb-3">{{ item.description|truncatechars:70 }}</p>
+
+          <div class="d-flex justify-content-between align-items-center mb-3 mt-auto">
+            <h5 style="color: var(--qb-rust);" class="mb-0 fw-bold">₹ {{ item.price }}</h5>
+            {% if item.preparation_time %}
+            <span class="meta-line text-muted small">⏱ {{ item.preparation_time }} mins</span>
+            {% endif %}
+          </div>
+
+          {% if item.available == False or item.available is False %}
+          <div class="cart-control disabled-control w-100">
+            <button class="btn btn-secondary w-100 text-uppercase fw-bold rounded-3 py-2 disabled" disabled style="background: #E8E2D5; border: 1px solid #D1C7B7; color: #8C8275 !important; cursor: not-allowed; font-size: 0.85rem; letter-spacing: 0.5px;">
+              Unavailable
+            </button>
+          </div>
+          {% else %}
+          <div class="cart-control" data-menu="{{ item.id }}" data-restaurant="{{ item.restaurant_id }}">
+            {% if item.quantity == 0 %}
+            <button class="add-btn w-100">ADD</button>
+            {% else %}
+            <div class="qty-box w-100 justify-content-between">
+              <button class="minus-btn">-</button>
+              <span class="qty">{{ item.quantity }}</span>
+              <button class="plus-btn">+</button>
+            </div>
+            {% endif %}
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% else %}
+
+  <div class="empty-search text-center py-5">
+    <h2 class="fw-bold mt-4">Oops! Nothing Found</h2>
+    <p class="text-muted fs-5">
+      We couldn't find anything for <strong style="color: var(--qb-rust);">"{{ query }}"</strong>
+    </p>
+
+    <div class="mt-4">
+      <a href="/search/?q=Pizza" class="btn btn-outline-primary rounded-pill m-2">🍕 Pizza</a>
+      <a href="/search/?q=Burger" class="btn btn-outline-primary rounded-pill m-2">🍔 Burger</a>
+      <a href="/search/?q=Chinese" class="btn btn-outline-primary rounded-pill m-2">🍜 Chinese</a>
+      <a href="/search/?q=Biryani" class="btn btn-outline-primary rounded-pill m-2">🍛 Biryani</a>
+    </div>
+
+    <a href="{% url 'home' %}" class="btn btn-brand-lg mt-4" style="width:auto;">Browse Restaurants</a>
+  </div>
+
+  {% endif %}
+</div>
+
+<script src="{% static 'js/home.js' %}"></script>
+
+<script>
+  // Search Page Veg / Non-Veg Filter
+  document.querySelectorAll('.search-filter-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.search-filter-btn').forEach(b => {
+        b.classList.remove('active', 'btn-dark', 'btn-success', 'btn-danger');
+        b.classList.add('btn-outline-dark', 'btn-outline-success', 'btn-outline-danger');
+      });
+
+      const filter = this.dataset.filter;
+      this.classList.add('active');
+
+      if (filter === 'all') {
+        this.className = 'btn btn-sm btn-dark rounded-pill px-3 search-filter-btn active';
+      } else if (filter === 'veg') {
+        this.className = 'btn btn-sm btn-success rounded-pill px-3 search-filter-btn active';
+      } else if (filter === 'non-veg') {
+        this.className = 'btn btn-sm btn-danger rounded-pill px-3 search-filter-btn active';
+      }
+
+      document.querySelectorAll('.search-food-col').forEach(col => {
+        const isVeg = col.dataset.veg === 'true';
+        if (filter === 'all') {
+          col.style.display = 'block';
+        } else if (filter === 'veg') {
+          col.style.display = isVeg ? 'block' : 'none';
+        } else if (filter === 'non-veg') {
+          col.style.display = !isVeg ? 'block' : 'none';
+        }
+      });
+    });
+  });
+
+  document.querySelectorAll(".cart-control").forEach((control) => attachEvents(control));
+
+  function attachEvents(control) {
+    const addBtn = control.querySelector(".add-btn");
+    const plusBtn = control.querySelector(".plus-btn");
+    const minusBtn = control.querySelector(".minus-btn");
+    const menuId = control.dataset.menu;
+    const restaurantId = control.dataset.restaurant;
+
+    if (addBtn) addBtn.onclick = () => updateCart(control, menuId, restaurantId, 1);
+    if (plusBtn) plusBtn.onclick = () => updateCart(control, menuId, restaurantId, 1);
+    if (minusBtn) minusBtn.onclick = () => updateCart(control, menuId, restaurantId, -1);
+  }
+
+  function updateCart(control, menuId, restaurantId, change) {
+    fetch("{% url 'add_cart' %}", {
+      method: "POST",
+      headers: {
+        "X-CSRFToken": "{{ csrf_token }}",
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      body: new URLSearchParams({ menu_id: menuId, restaurant_id: restaurantId, change: change }),
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.login_required) {
+          window.location.href = data.login_url;
+          return;
+        }
+        updateUI(control, data.quantity);
+        updateCartBadge(change);
+      });
+  }
+
+  function updateUI(control, quantity) {
+    if (quantity <= 0) {
+      control.innerHTML = `<button class="add-btn">ADD</button>`;
+    } else {
+      control.innerHTML = `
+        <div class="qty-box">
+          <button class="minus-btn">-</button>
+          <span class="qty">${quantity}</span>
+          <button class="plus-btn">+</button>
+        </div>`;
+    }
+    attachEvents(control);
+  }
+
+  function updateCartBadge(change) {
+    const badge = document.getElementById("cart-badge");
+    if (!badge) return;
+    let count = parseInt(badge.innerText || "0");
+    count += change;
+    if (count <= 0) {
+      badge.innerText = "0";
+      badge.classList.add("d-none");
+      return;
+    }
+    badge.classList.remove("d-none");
+    badge.innerText = count;
+  }
+</script>
+
+{% endblock %}

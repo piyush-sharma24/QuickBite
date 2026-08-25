@@ -1,0 +1,49 @@
+{% extends "adminpanel/base_admin.html" %} {% block content %}
+
+<div class="container-fluid px-4">
+  <div class="admin-eyebrow">CUSTOMER IDENTITY & DATA CONTROL</div>
+  <div class="admin-title">👥 Registered Platform Users</div>
+  <div class="admin-sub">View customer profiles, contact info, and activity records across the platform.</div>
+
+  <div class="data-card row-gap mt-4">
+    <div class="data-card-head">
+      <h4>Customer Account Registry</h4>
+      <span class="badge bg-warning text-dark rounded-pill px-3 py-1 fw-bold">{{ users|length }} Total Users</span>
+    </div>
+    <div class="data-card-body p-0">
+      <table class="table align-middle mb-0">
+        <thead>
+          <tr>
+            <th class="ps-4">Full Name</th>
+            <th>Email Address</th>
+            <th>Phone Number</th>
+            <th class="pe-4 text-end">Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {% for user in users %}
+          <tr>
+            <td class="ps-4 fw-bold text-dark fs-6">{{ user.full_name }}</td>
+            <td class="text-secondary">{{ user.email }}</td>
+            <td class="text-secondary font-monospace">{{ user.phone|default:"N/A" }}</td>
+            <td class="pe-4 text-end">
+              <a
+                href="{% url 'admin_user_details' user.id %}"
+                class="btn-admin-view text-decoration-none"
+              ><i class="fa-solid fa-user me-1"></i> View Profile Details</a>
+            </td>
+          </tr>
+
+          {% empty %}
+          <tr>
+            <td colspan="4" class="text-center py-5 text-muted">No Registered Users Found</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

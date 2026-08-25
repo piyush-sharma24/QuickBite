@@ -1,0 +1,89 @@
+.search-banner {
+  background: #fff;
+  border: 1px solid var(--qb-border);
+  border-radius: var(--qb-radius);
+  padding: 30px;
+  margin-bottom: 10px;
+}
+.search-banner h1 { font-family: var(--qb-font-display, 'Fraunces', serif); font-size: 1.8rem; margin-bottom: 6px; }
+.search-banner p { color: var(--qb-ink-soft); margin-bottom: 4px; }
+.search-banner p span { color: var(--qb-rust); font-weight: 600; }
+.search-banner h5 { color: var(--qb-ink-soft); font-size: .95rem; font-weight: 500; }
+
+.section-header h3 { font-family: var(--qb-font-display, 'Fraunces', serif); font-weight: 600; margin-bottom: 20px; }
+
+/* restaurant result cards reuse .restaurant-card from style.css */
+.restaurant-name { font-family: var(--qb-font-display, 'Fraunces', serif); font-size: 1.1rem; }
+.restaurant-rating { color: var(--qb-ink-soft); font-size: .88rem; margin-bottom: 6px; }
+.restaurant-address, .restaurant-time { color: var(--qb-ink-soft); font-size: .85rem; margin-bottom: 4px; }
+.restaurant-btn {
+  background: var(--qb-rust) !important;
+  border: none;
+  border-radius: 30px;
+  color: #fff !important;
+  text-decoration: none;
+  display: inline-block;
+  padding: 8px 20px;
+  margin-top: 10px;
+  font-weight: 600;
+}
+.restaurant-btn:hover { background: var(--qb-rust-dark) !important; }
+
+/* menu / food item cards (search.html + menu.html) */
+.menu-item-card {
+  border: 1px solid var(--qb-border);
+  border-radius: var(--qb-radius);
+  overflow: hidden;
+}
+.menu-item-card .card-img-top { height: 180px; object-fit: cover; }
+.menu-item-card h4 { font-family: var(--qb-font-display, 'Fraunces', serif); font-size: 1.05rem; }
+.menu-item-desc { font-size: .85rem; color: var(--qb-ink-soft); }
+
+.food-top { margin-bottom: 6px; }
+.food-tag {
+  background: var(--qb-cream, #F7F1E6);
+  border: 1px solid var(--qb-border);
+  border-radius: 20px;
+  font-size: .72rem;
+  padding: 3px 10px;
+  color: var(--qb-olive, #6B7654);
+}
+.food-title { font-family: var(--qb-font-display, 'Fraunces', serif); font-size: 1.05rem; }
+.food-info {
+  display: flex;
+  gap: 14px;
+  font-size: .8rem;
+  color: var(--qb-ink-soft);
+  margin: 6px 0;
+}
+
+.cart-control { margin-top: 12px; }
+.add-btn {
+  width: 100%;
+  background: var(--qb-rust);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 0;
+  font-weight: 600;
+}
+.add-btn:hover { background: var(--qb-rust-dark); }
+.qty-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid var(--qb-border);
+  border-radius: 10px;
+  padding: 6px 14px;
+}
+.qty-box button {
+  background: none;
+  border: none;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--qb-rust);
+  line-height: 1;
+}
+.qty-box .qty { font-weight: 600; }
+
+.empty-search h2 { font-family: var(--qb-font-display, 'Fraunces', serif); }

@@ -1,0 +1,308 @@
+{% extends "adminpanel/base_admin.html" %} {% block content %}
+
+<style>
+  .dp-wrapper {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 40px 20px 60px;
+  }
+
+  .dp-heading {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #2a231d;
+    margin-bottom: 28px;
+  }
+
+  .dp-card {
+    background: #fff;
+    border-radius: 22px;
+    box-shadow: 0 12px 32px rgba(42, 35, 29, 0.08);
+    overflow: hidden;
+  }
+
+  .dp-top {
+    display: flex;
+    gap: 32px;
+    padding: 36px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .dp-photo-wrap {
+    flex-shrink: 0;
+    text-align: center;
+  }
+
+  .dp-photo {
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 5px solid #f7f1e6;
+    box-shadow: 0 10px 26px rgba(42, 35, 29, 0.15);
+    background: #eee;
+  }
+
+  .dp-name {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #2a231d;
+    margin: 16px 0 4px;
+  }
+
+  .dp-status-badge {
+    display: inline-block;
+    padding: 6px 18px;
+    border-radius: 30px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .dp-status-approved {
+    background: #e4eddd;
+    color: #4b5d3a;
+  }
+  .dp-status-rejected {
+    background: #f8dedb;
+    color: #9c2e22;
+  }
+  .dp-status-pending {
+    background: #fbf1de;
+    color: #8a5f1a;
+  }
+
+  .dp-info-grid {
+    flex: 1;
+    min-width: 260px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px 24px;
+  }
+
+  .dp-info-item label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #8a8074;
+    margin-bottom: 4px;
+  }
+
+  .dp-info-item span {
+    font-size: 1rem;
+    color: #2a231d;
+    font-weight: 500;
+  }
+
+  .dp-divider {
+    height: 1px;
+    background: #efe7d8;
+    margin: 0 36px;
+  }
+
+  .dp-license-section {
+    padding: 32px 36px;
+  }
+
+  .dp-license-section h4 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #2a231d;
+    margin-bottom: 16px;
+  }
+
+  .dp-license-img {
+    max-width: 480px;
+    width: 100%;
+    border-radius: 14px;
+    box-shadow: 0 8px 20px rgba(42, 35, 29, 0.12);
+    border: 1px solid #efe7d8;
+  }
+
+  .dp-actions {
+    display: flex;
+    gap: 14px;
+    padding: 28px 36px 36px;
+    flex-wrap: wrap;
+  }
+
+  .dp-btn {
+    border: none;
+    border-radius: 30px;
+    padding: 12px 32px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition:
+      transform 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+
+  .dp-btn:hover {
+    transform: translateY(-2px);
+  }
+
+  .dp-btn-approve {
+    background: #6b7654;
+    color: #fff;
+  }
+  .dp-btn-approve:hover {
+    box-shadow: 0 10px 22px rgba(107, 118, 84, 0.35);
+  }
+
+  .dp-btn-reject {
+    background: #c0392b;
+    color: #fff;
+  }
+  .dp-btn-reject:hover {
+    box-shadow: 0 10px 22px rgba(192, 57, 43, 0.3);
+  }
+
+  .dp-back {
+    display: inline-block;
+    margin-bottom: 16px;
+    color: #6b7654;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  @media (max-width: 640px) {
+    .dp-top {
+      flex-direction: column;
+      text-align: center;
+    }
+    .dp-info-grid {
+      grid-template-columns: 1fr;
+    }
+    .dp-divider,
+    .dp-license-section,
+    .dp-actions {
+      padding-left: 20px;
+      padding-right: 20px;
+    }
+  }
+</style>
+
+<div class="dp-wrapper">
+  <a href="{% url 'delivery_partners' %}" class="dp-back">← Back to list</a>
+  <h2 class="dp-heading">Delivery Partner Details</h2>
+
+  {% if error %}
+  <div class="alert alert-danger">{{ error }}</div>
+  {% else %}
+
+  <div class="dp-card">
+    <div class="dp-top">
+      <div class="dp-photo-wrap">
+        {% if partner.full_profile_photo %}
+        <img
+          src="{{ partner.full_profile_photo }}"
+          class="dp-photo"
+          alt="{{ partner.full_name }}"
+          onerror="this.style.opacity = '0.3'"
+        />
+        {% else %}
+        <div class="dp-photo"></div>
+        {% endif %}
+
+        <div class="dp-name">{{ partner.full_name }}</div>
+
+        {% if partner.approval_status == "approved" %}
+        <span class="dp-status-badge dp-status-approved">Approved</span>
+        {% elif partner.approval_status == "rejected" %}
+        <span class="dp-status-badge dp-status-rejected">Rejected</span>
+        {% else %}
+        <span class="dp-status-badge dp-status-pending">Pending</span>
+        {% endif %}
+      </div>
+
+      <div class="dp-info-grid">
+        <div class="dp-info-item">
+          <label>Email</label>
+          <span>{{ partner.email }}</span>
+        </div>
+        <div class="dp-info-item">
+          <label>Phone</label>
+          <span>{{ partner.phone }}</span>
+        </div>
+        <div class="dp-info-item">
+          <label>Vehicle Type</label>
+          <span>{{ partner.vehicle_type }}</span>
+        </div>
+        <div class="dp-info-item">
+          <label>Vehicle Number</label>
+          <span>{{ partner.vehicle_number }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="dp-divider"></div>
+
+    <div class="dp-license-section">
+      <h4>Driving License</h4>
+      {% if partner.full_license_photo %}
+      <img
+        src="{{ partner.full_license_photo }}"
+        class="dp-license-img"
+        alt="Driving License"
+        onerror="this.style.opacity = '0.3'"
+      />
+      {% else %}
+      <p style="color: #8a8074; margin: 0">No license photo uploaded.</p>
+      {% endif %}
+    </div>
+
+    <div class="dp-divider"></div>
+
+    <div class="dp-actions">
+      {% if partner.approval_status != "approved" %}
+      <form
+        method="POST"
+        action="{% url 'delivery_partner_approval' partner_id %}"
+        style="display: inline-block"
+      >
+        {% csrf_token %}
+        <input type="hidden" name="status" value="approved" />
+        <button type="submit" class="dp-btn dp-btn-approve">Approve</button>
+      </form>
+      {% endif %}
+
+      {% if partner.approval_status != "rejected" %}
+      <form
+        method="POST"
+        action="{% url 'delivery_partner_approval' partner_id %}"
+        style="display: inline-block"
+      >
+        {% csrf_token %}
+        <input type="hidden" name="status" value="rejected" />
+        <input type="hidden" name="note" value="Status revoked by admin." />
+        <button type="submit" class="dp-btn dp-btn-reject">Reject</button>
+      </form>
+      {% endif %}
+
+      <form
+        method="POST"
+        action="{% url 'delivery_partner_delete' partner_id %}"
+        onsubmit="return confirm('Permanently remove this delivery partner?');"
+        style="display: inline-block"
+      >
+        {% csrf_token %}
+        <button
+          type="submit"
+          class="dp-btn dp-btn-reject"
+          style="background-color: #dc3545"
+        >
+          Remove
+        </button>
+      </form>
+    </div>
+  </div>
+
+  {% endif %}
+</div>
+
+{% endblock %}

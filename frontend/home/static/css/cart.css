@@ -1,0 +1,49 @@
+.cart-item-card {
+  border: 1px solid var(--qb-border);
+  border-radius: var(--qb-radius);
+  overflow: hidden;
+}
+.cart-food-image { width: 110px; height: 110px; object-fit: cover; border-radius: 14px; }
+
+.meta-line { color: var(--qb-ink-soft); font-size: .9rem; }
+
+.btn-remove {
+  background: transparent;
+  border: 1px solid var(--qb-border);
+  color: #C0392B;
+  border-radius: 30px;
+  padding: 4px 14px;
+  font-size: .8rem;
+}
+.btn-remove:hover { background: #C0392B; color: #fff; border-color: #C0392B; }
+
+.qty-btn {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--qb-border);
+  background: #fff;
+  font-size: 1.1rem;
+  line-height: 1;
+  color: var(--qb-ink);
+}
+.qty-btn:hover { background: var(--qb-rust); color: #fff; border-color: var(--qb-rust); }
+.qty-count { font-weight: 600; min-width: 24px; text-align: center; display: inline-block; }
+
+.empty-cart-container { text-align: center; padding: 80px 20px; }
+.empty-cart-img { max-width: 220px; margin-bottom: 24px; opacity: .9; }
+.empty-cart-container h2 { font-family: var(--qb-font-display, 'Fraunces', serif); margin-bottom: 8px; }
+.empty-cart-container p { color: var(--qb-ink-soft); margin-bottom: 24px; }
+
+@media (max-width: 575.98px) {
+  .cart-item-card .card-body {
+    padding: 14px;
+  }
+  .cart-item-card .d-flex.align-items-center {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .cart-food-image {
+    width: 80px;
+    height: 80px;
+  }
+}

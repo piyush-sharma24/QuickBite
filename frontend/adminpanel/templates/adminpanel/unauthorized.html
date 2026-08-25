@@ -1,0 +1,87 @@
+{% load static %}
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+
+    <title>Access Denied | QuickBite</title>
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+
+    <style>
+      body {
+        background: #f8f9fa;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-family: Poppins, sans-serif;
+      }
+
+      .card-box {
+        width: 550px;
+        text-align: center;
+        padding: 60px;
+        border-radius: 25px;
+        background: white;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.08);
+      }
+
+      h1 {
+        font-size: 90px;
+        font-weight: 700;
+        color: #dc3545;
+      }
+
+      h2 {
+        font-weight: 700;
+        margin-top: 10px;
+      }
+
+      p {
+        color: #666;
+        margin: 20px 0 35px;
+        font-size: 18px;
+      }
+
+      .home-btn {
+        background: #dc3545;
+        color: white;
+        border: none;
+        padding: 12px 40px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-weight: 600;
+      }
+
+      .home-btn:hover {
+        background: #c82333;
+        color: white;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="card-box">
+      <div style="font-size: 65px">🍔</div>
+
+      <h1>401</h1>
+
+      <h2>Access Denied</h2>
+
+      <p>
+        Sorry, you are not authorized to access the QuickBite Admin Panel.
+
+        <br /><br />
+
+        This area is reserved for the System Administrator.
+      </p>
+
+      <a href="/" class="home-btn"> ← Back to Home </a>
+    </div>
+  </body>
+</html>

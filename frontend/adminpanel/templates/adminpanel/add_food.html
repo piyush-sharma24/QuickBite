@@ -1,0 +1,82 @@
+{% extends "adminpanel/base_admin.html" %} {% block content %}
+
+<div class="container-fluid px-4">
+  <div class="col-lg-6 mx-auto">
+    <div class="admin-form-card">
+      <div class="admin-form-head brand-green">
+        <h3>➕ Add Food Item</h3>
+      </div>
+
+      <div class="admin-form-body">
+        <form method="POST">
+          {% csrf_token %}
+
+          <div class="mb-3">
+            <label>Food Name</label>
+            <input type="text" name="food_name" class="form-control" required />
+          </div>
+
+          <div class="mb-3">
+            <label>Description</label>
+            <textarea
+              name="description"
+              class="form-control"
+              required
+            ></textarea>
+          </div>
+
+          <div class="mb-3">
+            <label>Category</label>
+            <input type="text" name="category" class="form-control" required />
+          </div>
+
+          <div class="mb-3">
+            <label>Price</label>
+            <input
+              type="number"
+              step="0.01"
+              name="price"
+              class="form-control"
+              required
+            />
+          </div>
+
+          <div class="mb-3">
+            <label>Preparation Time (minutes)</label>
+            <input
+              type="number"
+              name="preparation_time"
+              class="form-control"
+              required
+            />
+          </div>
+
+          <div class="mb-3">
+            <label>Image</label>
+            <input
+              type="text"
+              name="image"
+              class="form-control"
+              placeholder="pizza.jpg"
+              required
+            />
+          </div>
+
+          <div class="form-check mb-4">
+            <input
+              class="form-check-input"
+              type="checkbox"
+              name="available"
+              checked
+            />
+            <label class="form-check-label">Available</label>
+          </div>
+
+          <button class="btn-admin-brand w-100">Save Food</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

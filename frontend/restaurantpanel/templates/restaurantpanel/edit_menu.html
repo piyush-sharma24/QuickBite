@@ -1,0 +1,176 @@
+{% extends "restaurantpanel/base.html" %}
+
+{% block title %}Edit Food{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card shadow-sm border-0">
+        <div class="card-body">
+          <h3 class="mb-4">Edit Food Item</h3>
+
+          <form method="POST" id="editFoodForm">
+            {% csrf_token %}
+
+            <div class="mb-3">
+              <label class="form-label">Food Name</label>
+              <input
+                type="text"
+                name="food_name"
+                class="form-control"
+                value="{{ food.food_name }}"
+                required
+              />
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Description</label>
+              <textarea name="description" rows="4" class="form-control" required>{{ food.description }}</textarea>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label class="form-label">Category</label>
+                  <input
+                    type="text"
+                    name="category"
+                    class="form-control"
+                    value="{{ food.category }}"
+                    required
+                  />
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label class="form-label">Price (₹)</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    name="price"
+                    class="form-control"
+                    value="{{ food.price }}"
+                    required
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label class="form-label">Preparation Time (Minutes)</label>
+                  <input
+                    type="number"
+                    min="1"
+                    name="preparation_time"
+                    class="form-control"
+                    value="{{ food.preparation_time }}"
+                    required
+                  />
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label class="form-label">Food Image</label>
+                  <input
+                    type="file"
+                    id="imageFile"
+                    class="form-control"
+                    accept="image/jpeg,image/png,image/webp,image/gif"
+                  />
+                  <input
+                    type="hidden"
+                    name="image"
+                    id="imageUrl"
+                    value="{{ food.image }}"
+                    required
+                  />
+                  <div class="form-text">Leave empty to keep current image, or choose a new file.</div>
+                  <img
+                    id="imagePreview"
+                    alt="Preview"
+                    class="rounded mt-2 border"
+                    src="{% if food.image %}{% if food.image|slice:':4' == 'http' %}{{ food.image }}{% else %}http://127.0.0.1:8000{{ food.image }}{% endif %}{% endif %}"
+                    style="max-width: 180px; max-height: 180px; object-fit: cover;{% if not food.image %} display: none;{% endif %}"
+                    onerror="this.style.display='none'"
+                  />
+                  <div id="uploadStatus" class="small mt-1 text-muted"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-check mb-4">
+              <input
+                class="form-check-input"
+                type="checkbox"
+                name="available"
+                id="available"
+                {% if food.available %}checked{% endif %}
+              />
+              <label class="form-check-label" for="available">Available</label>
+            </div>
+
+            <button type="submit" class="btn btn-primary" id="submitBtn">
+              <i class="fa-solid fa-floppy-disk"></i> Update Food
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  const API = "http://127.0.0.1:8000";
+  const token = "{{ request.session.restaurant_token|default:'' }}";
+  const fileInput = document.getElementById("imageFile");
+  const imageUrl = document.getElementById("imageUrl");
+  const preview = document.getElementById("imagePreview");
+  const statusEl = document.getElementById("uploadStatus");
+  const submitBtn = document.getElementById("submitBtn");
+
+  fileInput.addEventListener("change", async function () {
+    const file = this.files[0];
+    if (!file) return;
+
+    preview.src = URL.createObjectURL(file);
+    preview.style.display = "block";
+    statusEl.textContent = "Uploading...";
+    statusEl.className = "small mt-1 text-muted";
+    submitBtn.disabled = true;
+
+    const fd = new FormData();
+    fd.append("file", file);
+
+    try {
+      const res = await fetch("{% url 'restaurant_upload_image' %}", {
+      method: "POST",
+      headers: {
+      "X-CSRFToken": "{{ csrf_token }}", },
+      body: fd,   
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.detail || "Upload failed");
+      }
+      imageUrl.value = data.url;
+      statusEl.textContent = "New image uploaded.";
+      statusEl.className = "small mt-1 text-success";
+    } catch (err) {
+      statusEl.textContent = err.message || "Upload failed";
+      statusEl.className = "small mt-1 text-danger";
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends "adminpanel/base_admin.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid px-4">
+  <div class="mb-4">
+    <div class="admin-eyebrow">PARTNER NETWORK CONTROL</div>
+    <h2 class="admin-title">➕ Add New Restaurant & Partner Account</h2>
+  </div>
+
+  <div class="data-card">
+    <div class="data-card-head">
+      <h4>New Partner Onboarding Form</h4>
+      <span class="badge bg-warning text-dark rounded-pill px-3 py-1 fw-bold">Instant Activation</span>
+    </div>
+    <div class="data-card-body p-4">
+      <form method="POST">
+        {% csrf_token %}
+
+        <h5 class="fw-bold mb-3 border-bottom pb-2" style="font-family: var(--qb-font-display); color: var(--qb-rust);">
+          🏪 1. Restaurant Details
+        </h5>
+
+        <div class="row g-3 mb-4">
+          <div class="col-md-6">
+            <label class="form-label fw-bold">Restaurant Name *</label>
+            <input type="text" name="name" class="form-control" placeholder="e.g. Royal Spice" required />
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label fw-bold">Primary Cuisine *</label>
+            <input type="text" name="cuisine" class="form-control" placeholder="North Indian, Mughlai" required />
+          </div>
+
+          <div class="col-12">
+            <label class="form-label fw-bold">Full Street Address *</label>
+            <textarea name="address" class="form-control" rows="2" placeholder="123 Commercial Belt, Jaipur" required></textarea>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label fw-bold">Opening Hours *</label>
+            <input type="text" name="opening_time" class="form-control" value="10:00 AM" required />
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label fw-bold">Closing Hours *</label>
+            <input type="text" name="closing_time" class="form-control" value="11:00 PM" required />
+          </div>
+
+          <div class="col-12">
+            <label class="form-label fw-bold">Banner Image URL / File *</label>
+            <input type="text" name="image_url" class="form-control" placeholder="default_restaurant.jpg or https://..." required />
+          </div>
+        </div>
+
+        <h5 class="fw-bold mb-3 border-bottom pb-2" style="font-family: var(--qb-font-display); color: var(--qb-rust);">
+          👤 2. Partner Owner Credentials (Login Account)
+        </h5>
+
+        <div class="row g-3 mb-4">
+          <div class="col-md-6">
+            <label class="form-label fw-bold">Owner Full Name</label>
+            <input type="text" name="owner_name" class="form-control" placeholder="Rajesh Kumar" />
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label fw-bold">Owner Email Address *</label>
+            <input type="email" name="owner_email" class="form-control" placeholder="rajesh@royalspice.com" required />
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label fw-bold">Owner Phone Number</label>
+            <input type="text" name="owner_phone" class="form-control" placeholder="+91 9876543210" />
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label fw-bold">Initial Password *</label>
+            <input type="text" name="owner_password" class="form-control" placeholder="RoyalSpice@2026" required />
+          </div>
+        </div>
+
+        <div class="d-flex gap-3">
+          <button type="submit" class="btn-admin-brand">
+            💾 Create Restaurant & Owner Account
+          </button>
+          <a href="{% url 'admin_restaurants' %}" class="btn btn-outline-secondary rounded-pill px-4 fw-bold">
+            Cancel
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

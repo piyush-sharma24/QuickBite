@@ -1,0 +1,422 @@
+{% extends "base.html" %} {% load static %} {% block content %}
+
+<div class="qb-shell">
+
+  <!-- ============ LEFT COLUMN: HERO + CATEGORIES ============ -->
+  <div class="qb-main">
+
+    <section class="hero">
+      <span class="hero-tag">🚚 Super Fast Delivery</span>
+
+      <h1>
+        Good food, <br />
+        delivered <span class="hero-headline-accent">fast</span> 🚀
+      </h1>
+
+      <p>Order your favorite food from the best restaurants near you.</p>
+
+      <form action="{% url 'search' %}" method="GET" class="hero-search">
+        <div class="premium-search">
+          <div class="search-left">
+            <div class="search-title">✨ Discover your next favorite meal</div>
+            <input
+              type="text"
+              id="searchInput"
+              name="q"
+              placeholder="Search food or restaurant..."
+            />
+          </div>
+          <button type="submit">✨ Explore</button>
+        </div>
+      </form>
+
+      <div class="trending-searches">
+        <span>🔥 Trending</span>
+        <a href="{% url 'search' %}?q=Pizza">🍕 Pizza</a>
+        <a href="{% url 'search' %}?q=Burger">🍔 Burger</a>
+        <a href="{% url 'search' %}?q=Chinese">🍜 Chinese</a>
+        <a href="{% url 'search' %}?q=Biryani">🥘 Biryani</a>
+        <a href="{% url 'search' %}?q=Desserts">🍰 Desserts</a>
+        <a href="{% url 'search' %}?q=Shake">🥤 Shakes</a>
+      </div>
+
+      <div class="hero-trust">
+        <div class="trust-item">
+          <span class="trust-icon">🛵</span>
+          <div>
+            <strong>Free Delivery</strong>
+            <span>on orders above ₹199</span>
+          </div>
+        </div>
+        <div class="trust-item">
+          <span class="trust-icon">%</span>
+          <div>
+            <strong>Upto 50% Off</strong>
+            <span>on first 3 orders</span>
+          </div>
+        </div>
+        <div class="trust-item">
+          <span class="trust-icon">🛡️</span>
+          <div>
+            <strong>Safe & Secure</strong>
+            <span>payments</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="categories-section" id="categories">
+      <div class="section-heading">
+        <div>
+          <h2>Popular Categories</h2>
+          <p>Choose your favourite food category</p>
+        </div>
+        <a href="{% url 'categories' %}#restaurants" class="view-all">View all →</a>
+      </div>
+
+      <div class="row">
+        <div class="col-lg-2 col-md-4 col-6 mb-4">
+          <a href="{% url 'search' %}?q=Pizza" class="category-card text-decoration-none d-block text-center">
+            <div class="category-img-wrap">
+              <img src="{% static 'images/category-pizza.jpg' %}" alt="Pizza" />
+            </div>
+            <h5>Pizza</h5>
+          </a>
+        </div>
+
+        <div class="col-lg-2 col-md-4 col-6 mb-4">
+          <a href="{% url 'search' %}?q=Burger" class="category-card text-decoration-none d-block text-center">
+            <div class="category-img-wrap">
+              <img src="{% static 'images/category-burger.jpg' %}" alt="Burger" />
+            </div>
+            <h5>Burgers</h5>
+          </a>
+        </div>
+
+        <div class="col-lg-2 col-md-4 col-6 mb-4">
+          <a href="{% url 'search' %}?q=Chinese" class="category-card text-decoration-none d-block text-center">
+            <div class="category-img-wrap">
+              <img src="{% static 'images/category-chinese.jpg' %}" alt="Chinese" />
+            </div>
+            <h5>Chinese</h5>
+          </a>
+        </div>
+
+        <div class="col-lg-2 col-md-4 col-6 mb-4">
+          <a href="{% url 'search' %}?q=South Indian" class="category-card text-decoration-none d-block text-center">
+            <div class="category-img-wrap">
+              <img src="{% static 'images/category-south-indian.jpg' %}" alt="South Indian" />
+            </div>
+            <h5>South Indian</h5>
+          </a>
+        </div>
+
+        <div class="col-lg-2 col-md-4 col-6 mb-4">
+          <a href="{% url 'search' %}?q=Desserts" class="category-card text-decoration-none d-block text-center">
+            <div class="category-img-wrap">
+              <img src="{% static 'images/category-desserts.jpg' %}" alt="Desserts" />
+            </div>
+            <h5>Desserts</h5>
+          </a>
+        </div>
+
+        <div class="col-lg-2 col-md-4 col-6 mb-4">
+          <a href="{% url 'search' %}?q=Beverages" class="category-card text-decoration-none d-block text-center">
+            <div class="category-img-wrap">
+              <img src="{% static 'images/category-beverages.jpg' %}" alt="Beverages" />
+            </div>
+            <h5>Beverages</h5>
+          </a>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ============ RIGHT COLUMN: SIDEBAR ============ -->
+  <aside class="qb-sidebar">
+
+    <div class="qb-sidebar-block">
+      <h3>Restaurant category</h3>
+      <div class="qb-sidebar-categories">
+        <a href="{% url 'search' %}?q=Pizza" class="qb-sidebar-cat">
+          <span class="icon-circle">🍕</span>
+          <span class="label">Pizza</span>
+        </a>
+        <a href="{% url 'search' %}?q=South Indian" class="qb-sidebar-cat">
+          <span class="icon-circle">🥗</span>
+          <span class="label">Vegan</span>
+        </a>
+        <a href="{% url 'search' %}?q=Burger" class="qb-sidebar-cat">
+          <span class="icon-circle">🍔</span>
+          <span class="label">Burger</span>
+        </a>
+        <a href="{% url 'search' %}?q=Chinese" class="qb-sidebar-cat">
+          <span class="icon-circle">🍜</span>
+          <span class="label">Asian</span>
+        </a>
+        <a href="{% url 'search' %}?q=Desserts" class="qb-sidebar-cat">
+          <span class="icon-circle">🍰</span>
+          <span class="label">Desserts</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="qb-sidebar-block">
+      <h3>Restaurant listings</h3>
+
+      {% for restaurant in restaurants|slice:":4" %}
+      {% if restaurant.is_open %}
+      <a href="{% url 'restaurant_menu' restaurant.id %}" class="qb-listing-card">
+      {% else %}
+      <a href="#" class="qb-listing-card is-closed-card" onclick="openClosedRestaurantModal('{{ restaurant.name|escapejs }}'); return false;">
+      {% endif %}
+        <div class="qb-listing-thumb {% cycle 'qb-block-rust' 'qb-block-olive' 'qb-block-mustard' 'qb-block-brown' %} {% if not restaurant.is_open %}grayscale-img{% endif %}">
+          {% if restaurant.image_url %}
+          <img
+            class="qb-listing-photo"
+            src="{{ restaurant.image_url }}"
+            alt="{{ restaurant.name }}"
+            onerror="this.remove()"
+          />
+          {% endif %}
+          <span class="qb-rating">⭐ {{ restaurant.rating }}</span>
+
+        </div>
+        <div class="qb-listing-info">
+          <h4>{{ restaurant.name }}</h4>
+          <p>{{ restaurant.opening_time }} • {{ restaurant.address }}</p>
+        </div>
+      </a>
+      {% empty %}
+      <p class="text-muted small">No restaurants yet.</p>
+      {% endfor %}
+    </div>
+
+    <div class="qb-cta-banner">
+      <p>Explore local flavors with<br />₹100 off your first order!</p>
+      <a href="{% url 'home' %}#restaurants">Order Now</a>
+    </div>
+
+  </aside>
+
+</div>
+
+<!-- ============ FULL WIDTH: TOP RATED RESTAURANTS GRID ============ -->
+<section class="restaurant-section" id="restaurants">
+  <style>
+    .grayscale-img {
+      filter: grayscale(100%) opacity(0.7);
+      transition: filter 0.3s ease;
+    }
+    .is-closed-card {
+      opacity: 0.88;
+      border: 1px solid #E2D8C7 !important;
+    }
+    .rest-rating-tag {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(0, 0, 0, 0.75);
+      color: #FFC107;
+      font-weight: 700;
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 20px;
+      backdrop-filter: blur(4px);
+      z-index: 2;
+    }
+    .rest-offer-tag {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: #D2601A;
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 20px;
+      z-index: 2;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+  </style>
+
+  <div class="container">
+    <div class="section-heading d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h2 class="fw-bold mb-0">Top Rated Restaurants</h2>
+        <p class="text-secondary mb-0">Showing top 8 restaurants near you</p>
+      </div>
+      <a href="{% url 'all_restaurants' %}" class="view-all fw-bold">View All →</a>
+    </div>
+
+    <div class="row g-4">
+      {% for restaurant in restaurants %}
+      <div class="col-lg-3 col-md-6 d-flex align-items-stretch">
+        <div class="restaurant-card w-100 shadow-sm border-0 rounded-4 overflow-hidden d-flex flex-column justify-content-between {% if not restaurant.is_open %}is-closed-card{% endif %}" style="background: #FCF9F3; border: 1px solid #E7DDC9 !important;">
+          <div>
+            <div class="restaurant-image position-relative" style="height: 180px; overflow: hidden;">
+              <img class="rest-img w-100 h-100 object-fit-cover {% if not restaurant.is_open %}grayscale-img{% endif %}" src="{{ restaurant.image_url }}" alt="{{ restaurant.name }}" />
+              
+              {% if restaurant.offer_badge %}
+              <span class="rest-offer-tag">
+                {{ restaurant.offer_badge }}
+              </span>
+              {% endif %}
+
+              <span class="rest-rating-tag">
+                ⭐ {{ restaurant.rating }}
+              </span>
+            </div>
+
+            <div class="card-body p-3.5">
+              <h5 class="fw-bold text-dark mb-1" style="font-family: 'Fraunces', serif;">{{ restaurant.name }}</h5>
+              <p class="cuisine text-secondary small mb-2"><i class="fa-solid fa-utensils text-warning me-1"></i> {{ restaurant.cuisine }}</p>
+              <div class="restaurant-info text-muted small d-flex justify-content-between">
+                <span>🕒 {{ restaurant.opening_time|default:"10:00 AM" }}</span>
+                <span>📍 {{ restaurant.address|default:"Jaipur" }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-3 pt-0">
+            {% if restaurant.is_open %}
+            <a href="{% url 'restaurant_menu' restaurant.id %}" class="btn btn-primary w-100 rounded-pill fw-bold py-2 shadow-sm" style="background-color: var(--qb-rust); border: none;">
+              View Menu
+            </a>
+            {% else %}
+            <button type="button" class="btn btn-secondary w-100 rounded-pill fw-bold py-2 border-0" onclick="openClosedRestaurantModal('{{ restaurant.name|escapejs }}');">
+              🔒 Currently Closed
+            </button>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <div class="col-12 text-center py-5">
+        <h3 class="text-muted">No Restaurants Available</h3>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+
+
+<section class="features-strip">
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-3 col-6 mb-4 mb-lg-0">
+        <div class="feature-item">
+          <span class="feature-icon-circle">🛵</span>
+          <h4>Fast Delivery</h4>
+          <p>Get your food delivered fast at your doorstep.</p>
+        </div>
+      </div>
+      <div class="col-lg-3 col-6 mb-4 mb-lg-0">
+        <div class="feature-item">
+          <span class="feature-icon-circle">🛡️</span>
+          <h4>Safe Payment</h4>
+          <p>100% secure payment methods available.</p>
+        </div>
+      </div>
+      <div class="col-lg-3 col-6">
+        <div class="feature-item">
+          <span class="feature-icon-circle">⭐</span>
+          <h4>Top Rated</h4>
+          <p>Best restaurants with top quality food.</p>
+        </div>
+      </div>
+      <div class="col-lg-3 col-6">
+        <div class="feature-item">
+          <span class="feature-icon-circle">📍</span>
+          <h4>Live Tracking</h4>
+          <p>Track your order in real-time from our app.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="offer-section" id="offers">
+  <div class="container">
+    <div class="offer-card">
+      <div class="offer-text">
+        <h2>Get 50% OFF on your first order!</h2>
+        <p>Use code: <code>QUICK50</code></p>
+      </div>
+      <a href="{% url 'offers' %}" class="offer-btn">Explore Offers →</a>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-3 col-md-6 mb-4">
+        <div class="brand-logo">🍔 Quick<span>Bite</span></div>
+        <p>QuickBite is your go-to place to order food online from the best restaurants.</p>
+        <div class="footer-social">
+          <a href="#">📘</a>
+          <a href="#">📷</a>
+          <a href="#">🐦</a>
+          <a href="#">💼</a>
+        </div>
+      </div>
+
+      <div class="col-lg-2 col-md-6 mb-4">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#">About Us</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">Press</a></li>
+          <li><a href="#">Contact Us</a></li>
+        </ul>
+      </div>
+
+      <div class="col-lg-2 col-md-6 mb-4">
+        <h4>Help</h4>
+        <ul>
+          <li><a href="#">FAQs</a></li>
+          <li><a href="#">Shipping</a></li>
+          <li><a href="#">Cancellation</a></li>
+          <li><a href="#">Returns</a></li>
+          <li><a href="#">Privacy Policy</a></li>
+        </ul>
+      </div>
+
+      <div class="col-lg-2 col-md-6 mb-4">
+        <h4>Legal</h4>
+        <ul>
+          <li><a href="#">Terms of Use</a></li>
+          <li><a href="#">Pricing</a></li>
+          <li><a href="#">Cookies Policy</a></li>
+          <li><a href="#">Offers Terms</a></li>
+          <li><a href="#">Sitemap</a></li>
+        </ul>
+      </div>
+
+      <div class="col-lg-3 col-md-6 mb-4">
+        <h4>Download Our App</h4>
+        <a href="#" class="store-btn">
+          <img src="{% static 'images/google-play.png' %}" alt="Google Play" />
+        </a>
+        <a href="#" class="store-btn">
+          <img src="{% static 'images/app-store.png' %}" alt="App Store" />
+        </a>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© 2026 QuickBite. All Rights Reserved.</span>
+      <span>Made with ❤️ for food lovers</span>
+    </div>
+  </div>
+</footer>
+
+<a href="#" class="scroll-top">⬆</a>
+
+<script src="{% static 'js/home.js' %}"></script>
+
+{% endblock %}

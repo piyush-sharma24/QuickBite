@@ -1,0 +1,213 @@
+/* ============================================================
+   HERO SECTION — cream / terracotta theme
+   Loads AFTER style.css in base.html, so these rules win
+   for anything hero-specific.
+   ============================================================ */
+
+.hero {
+  position: relative;
+  background: transparent;
+  padding: 0;
+  overflow: visible;
+}
+
+/* kill the old dark radial glow completely */
+.hero::before {
+  content: none;
+  display: none;
+}
+
+.hero .row { position: relative; z-index: 2; }
+
+.hero-tag {
+  display: inline-block;
+  background: #fff;
+  border: 1px solid var(--qb-border);
+  color: var(--qb-ink);
+  padding: 8px 18px;
+  border-radius: 30px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .3px;
+  margin-bottom: 20px;
+  backdrop-filter: none;
+}
+
+.hero h1 {
+  font-family: var(--qb-font-display);
+  color: var(--qb-ink);
+  font-size: 52px;
+  font-weight: 600;
+  line-height: 1.12;
+  margin-bottom: 18px;
+  max-width: 620px;
+  letter-spacing: -0.01em;
+}
+
+.hero h1 span,
+.hero-headline-accent { color: var(--qb-rust); }
+
+.hero p {
+  color: var(--qb-ink-soft);
+  font-size: 17px;
+  line-height: 1.7;
+  max-width: 520px;
+  margin-bottom: 28px;
+}
+
+/* ---------------- SEARCH BAR ----------------
+   Single box only — form IS the box, no nested wrapper */
+.hero-search { max-width: 640px; margin-bottom: 20px; }
+
+.premium-search {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #fff;
+  border: 1px solid var(--qb-border);
+  border-radius: 50px;
+  padding: 8px 8px 8px 24px;
+  box-shadow: 0 20px 45px rgba(42, 35, 29, 0.08);
+}
+
+.premium-search .search-left { flex: 1; min-width: 0; }
+
+.premium-search .search-title {
+  font-size: 12px;
+  color: var(--qb-ink-soft);
+  margin-bottom: 2px;
+}
+
+.premium-search input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 15px;
+  color: var(--qb-ink);
+}
+
+.premium-search button {
+  border: none;
+  background: var(--qb-rust);
+  color: #fff;
+  padding: 14px 28px;
+  border-radius: 40px;
+  font-weight: 600;
+  font-size: 15px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background .2s;
+}
+
+.premium-search button:hover { background: var(--qb-rust-dark); }
+
+/* ---------------- TRENDING CHIPS ---------------- */
+.trending-searches {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 28px;
+}
+
+.trending-searches span {
+  color: var(--qb-ink);
+  font-weight: 600;
+  font-size: 13px;
+  margin-right: 4px;
+}
+
+.trending-searches a {
+  background: #fff;
+  border: 1px solid var(--qb-border);
+  color: var(--qb-ink);
+  padding: 8px 18px;
+  border-radius: 30px;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: .2s;
+}
+
+.trending-searches a:hover {
+  background: var(--qb-rust);
+  border-color: var(--qb-rust);
+  color: #fff;
+}
+
+/* ---------------- TRUST ROW ---------------- */
+.hero-trust {
+  display: flex;
+  gap: 34px;
+  flex-wrap: wrap;
+  padding-top: 24px;
+  border-top: 1px solid var(--qb-border);
+}
+
+.hero-trust .trust-item { display: flex; align-items: center; gap: 10px; }
+
+.hero-trust .trust-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #fff;
+  border: 1px solid var(--qb-border);
+  color: var(--qb-rust);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  flex-shrink: 0;
+}
+
+.hero-trust strong { display: block; color: var(--qb-ink); font-size: 13px; font-weight: 600; }
+.hero-trust span { color: var(--qb-ink-soft); font-size: 12px; }
+
+/* ---------------- HERO IMAGE ---------------- */
+.hero-image-wrap {
+  position: relative;
+  text-align: center;
+  max-width: 380px;
+  margin: 0 auto;
+}
+
+.hero-image-wrap::before {
+  content: "";
+  position: absolute;
+  inset: -20px;
+  background: radial-gradient(circle, rgba(210, 96, 26, .18), transparent 70%);
+  filter: blur(30px);
+  z-index: 0;
+}
+
+.hero-image-wrap img {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1/1;
+  object-fit: cover;
+  border-radius: 50% 50% 45% 55% / 55% 45% 55% 45%;
+  box-shadow: 0 25px 60px rgba(42, 35, 29, .18);
+  z-index: 1;
+}
+
+@media (max-width: 992px) {
+  .hero { text-align: center; }
+  .hero h1 { font-size: 36px; max-width: 100%; }
+  .hero p { font-size: 16px; margin: 0 auto 26px; }
+  .hero-tag, .trending-searches, .hero-trust { justify-content: center; }
+  .premium-search { flex-direction: column; border-radius: 20px; padding: 16px; align-items: stretch; }
+  .premium-search button { width: 100%; }
+  .hero-image-wrap { margin-top: 34px; }
+}
+
+@media (max-width: 575.98px) {
+  .hero h1 { font-size: 26px; line-height: 1.25; margin-bottom: 12px; }
+  .hero p { font-size: 14px; margin-bottom: 20px; }
+  .hero-tag { font-size: 11px; padding: 6px 14px; margin-bottom: 14px; }
+  .trending-searches a { padding: 6px 14px; font-size: 12px; }
+  .hero-trust { gap: 16px; justify-content: space-around; }
+  .hero-trust .trust-item { flex-direction: column; text-align: center; gap: 4px; }
+  .hero-image-wrap { max-width: 260px; margin-top: 24px; }
+}

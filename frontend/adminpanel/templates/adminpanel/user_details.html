@@ -1,0 +1,92 @@
+{% extends "adminpanel/base_admin.html" %} {% block content %}
+
+<div class="container-fluid px-4">
+  <div class="admin-eyebrow">User Management</div>
+  <div class="admin-title">👤 User Details</div>
+
+  <div class="panel row-gap mt-4">
+    <h3 class="mb-0">{{ user.full_name }}</h3>
+    <p class="meta-line mb-1 mt-2">
+      <strong class="text-dark">Email:</strong> {{ user.email }}
+    </p>
+    <p class="meta-line mb-0">
+      <strong class="text-dark">Phone:</strong> {{ user.phone }}
+    </p>
+  </div>
+
+  <div class="stat-row" style="grid-template-columns: repeat(5, 1fr)">
+    <div class="stat-card" style="--accent: var(--primary)">
+      <div class="stat-icon">📦</div>
+      <div class="stat-value">{{ total_orders }}</div>
+      <div class="stat-label">Total Orders</div>
+    </div>
+    <div class="stat-card" style="--accent: #00a86b">
+      <div class="stat-icon">💰</div>
+      <div class="stat-value">₹{{ total_spent }}</div>
+      <div class="stat-label">Total Spent</div>
+    </div>
+    <div class="stat-card" style="--accent: #ff8c00">
+      <div class="stat-icon">🟡</div>
+      <div class="stat-value">{{ pending }}</div>
+      <div class="stat-label">Pending</div>
+    </div>
+    <div class="stat-card" style="--accent: #1d4ed8">
+      <div class="stat-icon">✅</div>
+      <div class="stat-value">{{ delivered }}</div>
+      <div class="stat-label">Delivered</div>
+    </div>
+    <div class="stat-card" style="--accent: var(--primary)">
+      <div class="stat-icon">🚫</div>
+      <div class="stat-value">{{ cancelled }}</div>
+      <div class="stat-label">Cancelled</div>
+    </div>
+  </div>
+
+  <div class="data-card row-gap mt-2">
+    <div class="data-card-head">
+      <h4>Recent Orders</h4>
+    </div>
+    <div class="data-card-body">
+      <table>
+        <thead>
+          <tr>
+            <th>Order ID</th>
+            <th>Total</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for order in orders %}
+          <tr>
+            <td>{{ order.id }}</td>
+            <td>₹{{ order.total_amount }}</td>
+            <td>
+              {% if order.status == "Pending" %}
+              <span class="badge-status badge-pending">{{ order.status }}</span>
+              {% elif order.status == "Delivered" %}
+              <span class="badge-status badge-delivered"
+                >{{ order.status }}</span
+              >
+              {% elif order.status == "Cancelled" %}
+              <span class="badge-status badge-cancelled"
+                >{{ order.status }}</span
+              >
+              {% else %}
+              <span class="badge-status badge-preparing"
+                >{{ order.status }}</span
+              >
+              {% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="3" class="text-center py-4">No Orders Found</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

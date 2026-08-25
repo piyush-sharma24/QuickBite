@@ -1,0 +1,270 @@
+{% extends "restaurantpanel/base.html" %}
+
+{% block title %}Analytics | Restaurant Panel{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4 px-3 px-md-4">
+
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+    <div>
+      <h2 class="h3 fw-bold mb-1">Analytics</h2>
+      <p class="text-muted small mb-0">Sales, orders, and food performance for your restaurant.</p>
+    </div>
+    <div class="btn-group">
+      <a href="?period=7d" class="btn btn-sm {% if period == '7d' %}btn-primary{% else %}btn-outline-secondary{% endif %}">7 Days</a>
+      <a href="?period=30d" class="btn btn-sm {% if period == '30d' %}btn-primary{% else %}btn-outline-secondary{% endif %}">30 Days</a>
+      <a href="?period=month" class="btn btn-sm {% if period == 'month' %}btn-primary{% else %}btn-outline-secondary{% endif %}">This Month</a>
+    </div>
+  </div>
+
+  {% with k=analytics.kpis %}
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body">
+          <span class="text-muted text-uppercase small fw-semibold">Revenue</span>
+          <h3 class="fw-bold mb-0 mt-1">₹{{ k.revenue|default:0 }}</h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-xl-3">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body">
+          <span class="text-muted text-uppercase small fw-semibold">Orders</span>
+          <h3 class="fw-bold mb-0 mt-1">{{ k.total_orders|default:0 }}</h3>
+          <small class="text-muted">{{ k.delivered|default:0 }} delivered · {{ k.cancelled|default:0 }} cancelled</small>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-xl-3">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body">
+          <span class="text-muted text-uppercase small fw-semibold">Avg Order Value</span>
+          <h3 class="fw-bold mb-0 mt-1">₹{{ k.average_order_value|default:0 }}</h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-xl-3">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body">
+          <span class="text-muted text-uppercase small fw-semibold">Cancel Rate</span>
+          <h3 class="fw-bold mb-0 mt-1">{{ k.cancel_rate|default:0 }}%</h3>
+          {% if k.peak_hour != None %}
+          <small class="text-muted">Peak hour: {{ k.peak_hour }}:00</small>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endwith %}
+
+  <div class="row g-3 mb-4">
+    <div class="col-12 col-lg-8">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-transparent border-0 pt-3">
+          <h5 class="fw-bold mb-0">Revenue trend</h5>
+        </div>
+        <div class="card-body" style="min-height: 280px;">
+          <canvas id="revenueTrendChart"></canvas>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-4">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-transparent border-0 pt-3">
+          <h5 class="fw-bold mb-0">Sales by category</h5>
+        </div>
+        <div class="card-body d-flex align-items-center justify-content-center" style="min-height: 280px;">
+          <canvas id="categoryChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-12 col-lg-6">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-transparent border-0 pt-3">
+          <h5 class="fw-bold mb-0">Orders per day</h5>
+        </div>
+        <div class="card-body" style="min-height: 260px;">
+          <canvas id="ordersTrendChart"></canvas>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-6">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-transparent border-0 pt-3">
+          <h5 class="fw-bold mb-0">Orders by hour</h5>
+        </div>
+        <div class="card-body" style="min-height: 260px;">
+          <canvas id="hourChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-12">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-transparent border-0 pt-3">
+          <h5 class="fw-bold mb-0">Top selling items</h5>
+        </div>
+        <div class="card-body">
+          <canvas id="topFoodsChart" height="100"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const revenueTrend = {{ revenue_trend_json|safe }};
+  const ordersTrend = {{ orders_trend_json|safe }};
+  const ordersByHour = {{ orders_by_hour_json|safe }};
+  const categorySales = {{ category_sales_json|safe }};
+  const topFoods = {{ top_foods_json|safe }};
+  const accent = "#ff5722";
+
+  function showEmptyState(canvas, message) {
+    const panel = canvas.closest(".card-body");
+    if (!panel) return;
+    canvas.remove();
+    const empty = document.createElement("div");
+    empty.className = "analytics-empty-state";
+    empty.innerHTML = '<i class="fa-solid fa-chart-line"></i><p>' + message + '</p>';
+    panel.appendChild(empty);
+  }
+
+  const revCtx = document.getElementById("revenueTrendChart");
+  if (revCtx && revenueTrend.length) {
+    new Chart(revCtx, {
+      type: "line",
+      data: {
+        labels: revenueTrend.map(i => i.label),
+        datasets: [{
+          label: "Revenue (₹)",
+          data: revenueTrend.map(i => i.amount),
+          borderColor: accent,
+          backgroundColor: "rgba(255,87,34,0.12)",
+          fill: true,
+          tension: 0.35,
+          borderWidth: 3,
+        }],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { beginAtZero: true, ticks: { callback: v => "₹" + v } },
+          x: { grid: { display: false } },
+        },
+      },
+    });
+  } else if (revCtx) {
+    showEmptyState(revCtx, "Revenue will appear once you receive orders.");
+  }
+
+  const catCtx = document.getElementById("categoryChart");
+  if (catCtx && categorySales.length) {
+    new Chart(catCtx, {
+      type: "doughnut",
+      data: {
+        labels: categorySales.map(i => i.category),
+        datasets: [{
+          data: categorySales.map(i => i.count),
+          backgroundColor: ["#ff5722", "#0d6efd", "#198754", "#ffc107", "#6f42c1", "#20c997", "#fd7e14"],
+          borderWidth: 2,
+          borderColor: "#fff",
+        }],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: "bottom" } },
+        cutout: "60%",
+      },
+    });
+  } else if (catCtx) {
+    showEmptyState(catCtx, "Category sales will appear after your first order.");
+  }
+
+  const ordCtx = document.getElementById("ordersTrendChart");
+  if (ordCtx && ordersTrend.length) {
+    new Chart(ordCtx, {
+      type: "bar",
+      data: {
+        labels: ordersTrend.map(i => i.label),
+        datasets: [{
+          label: "Orders",
+          data: ordersTrend.map(i => i.count),
+          backgroundColor: "rgba(13,110,253,0.75)",
+          borderRadius: 6,
+        }],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } }, x: { grid: { display: false } } },
+      },
+    });
+  } else if (ordCtx) {
+    showEmptyState(ordCtx, "No orders in this period yet.");
+  }
+
+  const hourCtx = document.getElementById("hourChart");
+  if (hourCtx && ordersByHour.length) {
+    new Chart(hourCtx, {
+      type: "bar",
+      data: {
+        labels: ordersByHour.map(i => i.hour + ":00"),
+        datasets: [{
+          label: "Orders",
+          data: ordersByHour.map(i => i.count),
+          backgroundColor: "rgba(25,135,84,0.7)",
+          borderRadius: 4,
+        }],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } }, x: { grid: { display: false } } },
+      },
+    });
+  } else if (hourCtx) {
+    showEmptyState(hourCtx, "No hourly order data yet.");
+  }
+
+  const foodCtx = document.getElementById("topFoodsChart");
+  if (foodCtx && topFoods.length) {
+    new Chart(foodCtx, {
+      type: "bar",
+      data: {
+        labels: topFoods.map(i => i.food_name),
+        datasets: [{
+          label: "Qty sold",
+          data: topFoods.map(i => i.orders),
+          backgroundColor: accent,
+          borderRadius: 6,
+        }],
+      },
+      options: {
+        indexAxis: "y",
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: { x: { beginAtZero: true, ticks: { stepSize: 1 } } },
+      },
+    });
+  } else if (foodCtx) {
+    showEmptyState(foodCtx, "Top-selling items will appear after orders are placed.");
+  }
+});
+</script>
+{% endblock %}
